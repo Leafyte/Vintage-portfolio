@@ -1,0 +1,616 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   VINTAGE ILLUSTRATED EDITORIAL DESIGN SYSTEM
+   Inspired by: 1930s WPA Posters, Architectural Field Journals,
+   and Fine Early 20th-Century Watercolor Studies.
+   ========================================================= */
+
+:root {
+  /* Core Color Palette */
+  --bg-canvas: #E9DCC3;          /* Warm parchment */
+  --bg-surface: #F3EBDD;         /* Antique cream */
+  --bg-card: #FAF6EE;            /* Off-white rag paper */
+  --bg-card-alt: #F0E6D2;        /* Aged paper wash */
+
+  --ink: #252D35;                /* Deep ink */
+  --ink-light: #4A5560;          /* Diluted ink / body */
+  --ink-faint: #7A8692;          /* Faded pencil */
+  --ink-rule: rgba(37, 45, 53, 0.22); /* Ruled pencil line */
+
+  /* Curated Accent Palette */
+  --vintage-teal: #286F70;
+  --vintage-teal-light: #3B8B8C;
+  --vintage-indigo: #244E78;
+  --vintage-orange: #B95B37;
+  --vintage-orange-light: #D4714C;
+  --vintage-olive: #74764B;
+  --vintage-terracotta: #A65C48;
+  --vintage-gold: #C49A45;
+  --vintage-sepia: #3F352B;
+
+  /* Editorial Borders & Shadows */
+  --border-ink: 1.5px solid #252D35;
+  --border-ink-thick: 2.5px solid #252D35;
+  --border-ink-double: 3px double #252D35;
+  --border-faint: 1px solid rgba(37, 45, 53, 0.18);
+
+  --shadow-sm: 2px 2px 0 #252D35;
+  --shadow-md: 3px 4px 0 #252D35;
+  --shadow-lg: 5px 6px 0 #252D35;
+  --shadow-paper: 0 4px 20px rgba(37, 45, 53, 0.08), 0 1px 3px rgba(37, 45, 53, 0.06);
+
+  /* Typography Stacks */
+  --font-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --font-cormorant: 'Cormorant Garamond', Georgia, serif;
+  --font-poster: 'Oswald', -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-handwriting: 'Caveat', cursive;
+  --font-mono: 'Space Mono', monospace;
+
+  /* Paper Grain Data URI (subtle noise pattern) */
+  --paper-grain: radial-gradient(#252D35 0.5px, transparent 0.5px);
+}
+
+[data-theme='dark'] {
+  --bg-canvas: #181E24;          /* Deep midnight slate */
+  --bg-surface: #222931;         /* Dark folio paper */
+  --bg-card: #2B343D;            /* Deep indigo-charcoal card */
+  --bg-card-alt: #20272F;
+
+  --ink: #F3EBDD;                /* Antique cream ink */
+  --ink-light: #D8CEBD;          /* Warm silver prose */
+  --ink-faint: #9A9283;          /* Muted archive text */
+  --ink-rule: rgba(243, 235, 221, 0.18);
+
+  --vintage-teal: #49A4A6;
+  --vintage-teal-light: #6BC0C1;
+  --vintage-indigo: #5F92CB;
+  --vintage-orange: #E07D57;
+  --vintage-orange-light: #F09876;
+  --vintage-olive: #9EA268;
+  --vintage-terracotta: #C87965;
+  --vintage-gold: #DFB25E;
+  --vintage-sepia: #CFC1AF;
+
+  --border-ink: 1.5px solid rgba(243, 235, 221, 0.45);
+  --border-ink-thick: 2.5px solid rgba(243, 235, 221, 0.55);
+  --border-ink-double: 3px double rgba(243, 235, 221, 0.45);
+  --border-faint: 1px solid rgba(243, 235, 221, 0.14);
+
+  --shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.55);
+  --shadow-md: 3px 4px 0 rgba(0, 0, 0, 0.65);
+  --shadow-lg: 5px 6px 0 rgba(0, 0, 0, 0.75);
+  --shadow-paper: 0 4px 20px rgba(0, 0, 0, 0.35);
+
+  --paper-grain: radial-gradient(rgba(243, 235, 221, 0.4) 0.5px, transparent 0.5px);
+}
+
+/* =========================================================
+   BASE RESETS & GLOBAL STYLES
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  /* Translucent ambient wash letting the living ASCII / classical ruins canvas breathe through */
+  background: radial-gradient(ellipse at 50% 20%, rgba(243, 235, 221, 0.70) 0%, rgba(233, 220, 195, 0.85) 100%);
+}
+
+[data-theme='dark'] body {
+  background: radial-gradient(ellipse at 50% 20%, rgba(26, 33, 40, 0.74) 0%, rgba(18, 23, 28, 0.90) 100%);
+}
+
+/* Accessibility: Skip link */
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 20px;
+  background: var(--ink);
+  color: var(--bg-surface);
+  padding: 8px 16px;
+  font-family: var(--font-poster);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  z-index: 1000;
+  transition: top 0.2s ease;
+  border: 1px solid var(--vintage-gold);
+}
+.skip-link:focus {
+  top: 15px;
+}
+
+/* =========================================================
+   LAYOUT SHELL (Editorial Folio Architecture)
+   ========================================================= */
+.portfolio-app-shell {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Desktop Sidebar — Journal Spine */
+.vintage-sidebar {
+  display: none;
+  width: 230px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  border-right: var(--border-ink);
+  background-color: rgba(243, 235, 221, 0.88);
+  backdrop-filter: blur(8px);
+  padding: 24px 18px;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 40;
+  transition: width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.vintage-sidebar.is-collapsed {
+  width: 68px;
+  padding: 24px 8px;
+}
+
+[data-theme='dark'] .vintage-sidebar {
+  background-color: rgba(34, 41, 49, 0.92);
+}
+
+@media (min-width: 1024px) {
+  .vintage-sidebar {
+    display: flex;
+  }
+}
+
+/* Main Content Area */
+.portfolio-main-content {
+  flex: 1;
+  min-width: 0;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 20px 100px;
+}
+
+@media (min-width: 768px) {
+  .portfolio-main-content {
+    padding: 48px 36px 120px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .portfolio-main-content {
+    padding: 56px 48px 140px;
+  }
+}
+
+/* Content section spacing */
+.content-section {
+  margin-bottom: 72px;
+  scroll-margin-top: 32px;
+}
+
+@media (min-width: 768px) {
+  .content-section {
+    margin-bottom: 96px;
+    scroll-margin-top: 48px;
+  }
+}
+
+/* =========================================================
+   TYPOGRAPHY UTILITIES
+   ========================================================= */
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.font-editorial-body {
+  font-family: var(--font-cormorant);
+}
+
+.font-poster {
+  font-family: var(--font-poster);
+}
+
+.font-note {
+  font-family: var(--font-handwriting);
+}
+
+.font-spec {
+  font-family: var(--font-mono);
+}
+
+/* Section Header Typography */
+.editorial-section-header {
+  margin-bottom: 28px;
+  position: relative;
+  border-bottom: var(--border-ink);
+  padding-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@media (min-width: 640px) {
+  .editorial-section-header {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+}
+
+.editorial-section-tag {
+  font-family: var(--font-poster);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vintage-teal);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.editorial-section-title {
+  font-family: var(--font-serif);
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .editorial-section-title {
+    font-size: 2.6rem;
+  }
+}
+
+.editorial-section-number {
+  font-family: var(--font-cormorant);
+  font-size: 1.4rem;
+  font-style: italic;
+  color: var(--vintage-orange);
+  font-weight: 600;
+}
+
+.editorial-section-sub {
+  font-family: var(--font-cormorant);
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--ink-light);
+  margin-top: 4px;
+}
+
+.editorial-header-link {
+  font-family: var(--font-poster);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vintage-teal);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: color 0.15s ease, transform 0.15s ease;
+  margin-top: 8px;
+}
+
+.editorial-header-link:hover {
+  color: var(--vintage-orange);
+  transform: translateX(2px);
+}
+
+/* =========================================================
+   VINTAGE EDITORIAL CARDS & CONTAINERS
+   ========================================================= */
+.journal-card {
+  background-color: rgba(250, 246, 238, 0.94);
+  backdrop-filter: blur(4px);
+  border: var(--border-ink);
+  box-shadow: var(--shadow-md);
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme='dark'] .journal-card {
+  background-color: rgba(43, 52, 61, 0.94);
+}
+
+.journal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Corner bracket embellishments */
+.corner-brackets {
+  position: relative;
+}
+.corner-brackets::before,
+.corner-brackets::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 2;
+}
+.corner-brackets::before {
+  top: 5px;
+  left: 5px;
+  border-top: 2px solid var(--vintage-gold);
+  border-left: 2px solid var(--vintage-gold);
+}
+.corner-brackets::after {
+  bottom: 5px;
+  right: 5px;
+  border-bottom: 2px solid var(--vintage-gold);
+  border-right: 2px solid var(--vintage-gold);
+}
+
+/* Vintage plate badge */
+.plate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-poster);
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border: 1px solid currentColor;
+  background-color: rgba(233, 220, 195, 0.4);
+  line-height: 1.2;
+}
+
+.plate-badge-teal {
+  color: var(--vintage-teal);
+  border-color: var(--vintage-teal);
+}
+
+.plate-badge-orange {
+  color: var(--vintage-orange);
+  border-color: var(--vintage-orange);
+}
+
+.plate-badge-olive {
+  color: var(--vintage-olive);
+  border-color: var(--vintage-olive);
+}
+
+.plate-badge-indigo {
+  color: var(--vintage-indigo);
+  border-color: var(--vintage-indigo);
+}
+
+.plate-badge-terracotta {
+  color: var(--vintage-terracotta);
+  border-color: var(--vintage-terracotta);
+}
+
+/* Handwritten margin note */
+.handwritten-annotation {
+  font-family: var(--font-handwriting);
+  font-size: 1.25rem;
+  color: var(--vintage-terracotta);
+  line-height: 1.2;
+  transform: rotate(-1.5deg);
+  display: inline-block;
+}
+
+/* Vintage Button Styling */
+.vintage-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-poster);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  border: var(--border-ink);
+  background-color: var(--bg-surface);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.18s ease;
+  position: relative;
+}
+
+.vintage-btn:hover {
+  background-color: var(--ink);
+  color: var(--bg-surface);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-md);
+}
+
+.vintage-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.vintage-btn-primary {
+  background-color: var(--vintage-teal);
+  color: #FAF6EE;
+  border-color: var(--ink);
+}
+
+.vintage-btn-primary:hover {
+  background-color: var(--vintage-teal-light);
+  color: #FFFFFF;
+}
+
+.vintage-btn-accent {
+  background-color: var(--vintage-orange);
+  color: #FAF6EE;
+  border-color: var(--ink);
+}
+
+.vintage-btn-accent:hover {
+  background-color: var(--vintage-orange-light);
+  color: #FFFFFF;
+}
+
+/* Vintage Stamp Seal */
+.vintage-stamp-seal {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--vintage-terracotta);
+  border-radius: 50%;
+  width: 90px;
+  height: 90px;
+  text-align: center;
+  padding: 6px;
+  color: var(--vintage-terracotta);
+  font-family: var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transform: rotate(-6deg);
+  user-select: none;
+  background-color: rgba(166, 92, 72, 0.05);
+  flex-shrink: 0;
+}
+
+/* Watercolor pigment bleed frame */
+.watercolor-wash-overlay {
+  position: relative;
+  overflow: hidden;
+}
+.watercolor-wash-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(40, 111, 112, 0.18) 0%, transparent 60%),
+    radial-gradient(circle at 80% 70%, rgba(185, 91, 55, 0.15) 0%, transparent 55%),
+    radial-gradient(circle at 60% 20%, rgba(36, 78, 120, 0.12) 0%, transparent 45%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+[data-theme='dark'] .watercolor-wash-overlay::before {
+  mix-blend-mode: screen;
+  opacity: 0.35;
+}
+
+/* Engraving Fleuron Divider */
+.fleuron-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 48px 0;
+  color: var(--ink-faint);
+}
+.fleuron-divider::before,
+.fleuron-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--ink-rule), transparent);
+}
+
+/* Hand-drawn underline */
+.hand-drawn-underline {
+  position: relative;
+  display: inline-block;
+}
+.hand-drawn-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 3px;
+  background: currentColor;
+  clip-path: polygon(0% 40%, 15% 90%, 35% 30%, 65% 85%, 85% 25%, 100% 70%, 100% 100%, 0% 100%);
+  opacity: 0.8;
+}
+
+/* =========================================================
+   BOTTOM MOBILE NAVIGATION (Vintage Pocket Ledger)
+   ========================================================= */
+.vintage-mobile-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background-color: var(--bg-surface);
+  border-top: var(--border-ink);
+  box-shadow: 0 -4px 16px rgba(37, 45, 53, 0.12);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 6px 8px;
+}
+.vintage-mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .vintage-mobile-nav {
+    display: none;
+  }
+}
+
+.vintage-mobile-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  color: var(--ink-light);
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: var(--font-poster);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  transition: all 0.15s ease;
+  min-width: 58px;
+}
+
+.vintage-mobile-nav-item.is-active {
+  color: var(--bg-surface);
+  background-color: var(--ink);
+}
+
+/* =========================================================
+   REDUCED MOTION SUPPORT
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

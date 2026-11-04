@@ -1,0 +1,83 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Moon, Sun, Volume2, VolumeX } from 'lucide-react';
+import { playSwitchSound, isSoundEnabled, setSoundEnabled } from '@/lib/sound';
+
+export default function ThemeControls() {
+  const [isDark, setIsDark] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const savedTheme = localStorage.getItem('portfolio-theme');
+    const dark = savedTheme ? savedTheme === 'dark' : false;
+    setIsDark(dark);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    setSoundOn(isSoundEnabled());
+  }, []);
+
+  function toggleTheme() {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    document.documentElement.dataset.theme = nextDark ? 'dark' : 'light';
+    localStorage.setItem('portfolio-theme', nextDark ? 'dark' : 'light');
+    playSwitchSound();
+  }
+
+  function toggleSound() {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+    if (next) playSwitchSound();
+  }
+
+  if (!mounted) {
+    return (
+      <div className="flex items-center gap-1.5">
+        <div className="w-20 h-7 border border-[var(--ink-rule)] bg-[var(--bg-card)] rounded-sm" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1.5">
+      {/* Lighting / Folio Mode Toggle */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        className="flex items-center gap-1.5 px-2 py-1 text-[0.7rem] font-poster uppercase tracking-[0.12em] border border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink)] rounded-sm hover:border-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg-surface)] transition-all shadow-[1px_1px_0_var(--ink)]"
+        aria-label={isDark ? 'Switch to Daylight Folio' : 'Switch to Midnight Study'}
+        title={isDark ? 'Switch to Daylight Folio' : 'Switch to Midnight Study'}
+      >
+        {isDark ? (
+          <>
+            <Sun size={12} className="text-[var(--vintage-gold)]" />
+            <span>Daylight</span>
+          </>
+        ) : (
+          <>
+            <Moon size={12} className="text-[var(--vintage-teal)]" />
+            <span>Nightfall</span>
+          </>
+        )}
+      </button>
+
+      {/* Audio FX Tactile Toggle */}
+      <button
+        type="button"
+        onClick={toggleSound}
+        className={`p-1.5 border rounded-sm transition-all shadow-[1px_1px_0_var(--ink)] ${
+          soundOn
+            ? 'border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--vintage-teal)] hover:border-[var(--ink)]'
+            : 'border-[var(--ink-rule)] bg-[var(--bg-card-alt)] text-[var(--ink-faint)]'
+        }`}
+        aria-label={soundOn ? 'Mute Mechanical Audio FX' : 'Enable Mechanical Audio FX'}
+        title={soundOn ? 'Tactile Sound: Enabled' : 'Tactile Sound: Muted'}
+      >
+        {soundOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
+      </button>
+    </div>
+  );
+}

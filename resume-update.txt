@@ -1,0 +1,22 @@
+How to update your resume in the future:
+Method 1 (Recommended — Zero code changes required)
+Whenever you have an updated version of your resume:
+
+Name your new PDF file resume.pdf.
+Drop or paste it directly into the 
+public/
+ directory, replacing the existing resume.pdf.
+That's it! Every button across the site (Hero, About, Contact, AI chat) will automatically download/open your new resume without editing a single line of code.
+Method 2 (If you name it something else, e.g., resume_v2.pdf)
+If you ever want to change the filename:
+
+Place the new file in 
+public/<your_new_name>.pdf
+.
+Update the href attribute in these three components:
+
+components/Hero.jsx
+
+components/About.jsx
+
+components/Contact.jsx

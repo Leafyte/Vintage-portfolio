@@ -3,10 +3,12 @@
 import { useState, useEffect } from 'react';
 import ThemeControls from '@/components/ThemeSoundControls';
 import { playSwitchSound } from '@/lib/sound';
+import { SCENES, STYLES, getAsciiConfig, updateAsciiConfig, subscribeAsciiConfig } from '@/lib/asciiState';
+import { getStampState, updateStampState, subscribeStampState, STAMP_TYPES } from '@/lib/stampState';
 import {
   Compass, User, FolderGit2, BookOpen, GraduationCap,
   Wrench, Terminal, Newspaper, Award, Mail,
-  PanelLeftClose, PanelLeftOpen, ChevronLeft, ChevronRight,
+  PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -25,6 +27,8 @@ const NAV_ITEMS = [
 export default function SidebarClient() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [asciiConfig, setAsciiConfig] = useState(getAsciiConfig);
+  const [stampData, setStampData] = useState(getStampState);
 
   // Restore saved collapse state from localStorage
   useEffect(() => {
@@ -34,6 +38,24 @@ export default function SidebarClient() {
         setIsCollapsed(saved === 'true');
       }
     } catch (e) {}
+  }, []);
+
+  // Subscribe to ASCII canvas configuration changes
+  useEffect(() => {
+    setAsciiConfig(getAsciiConfig());
+    const unsub = subscribeAsciiConfig((newConfig) => {
+      setAsciiConfig({ ...newConfig });
+    });
+    return unsub;
+  }, []);
+
+  // Subscribe to Stamp state changes
+  useEffect(() => {
+    setStampData(getStampState());
+    const unsub = subscribeStampState((next) => {
+      setStampData({ ...next });
+    });
+    return unsub;
   }, []);
 
   const toggleCollapse = () => {
@@ -90,17 +112,6 @@ export default function SidebarClient() {
       className={`vintage-sidebar relative ${isCollapsed ? 'is-collapsed' : ''}`}
       aria-label="Journal Table of Contents"
     >
-      {/* Edge Flap Toggle Button on Border */}
-      <button
-        type="button"
-        onClick={toggleCollapse}
-        className="absolute -right-3.5 top-16 w-7 h-7 bg-[var(--bg-card)] border-2 border-[var(--ink)] shadow-[2px_2px_0_var(--ink)] rounded-full flex items-center justify-center text-[var(--ink)] hover:bg-[var(--ink)] hover:text-white transition-all z-50 cursor-pointer"
-        aria-label={isCollapsed ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)'}
-        title={isCollapsed ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)'}
-      >
-        {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-      </button>
-
       {/* Top Header / Folio Header */}
       <div>
         {isCollapsed ? (
@@ -109,8 +120,9 @@ export default function SidebarClient() {
             <button
               type="button"
               onClick={toggleCollapse}
-              className="w-8 h-8 mx-auto border border-[var(--ink)] bg-[var(--bg-card)] flex items-center justify-center text-[var(--ink)] hover:bg-[var(--ink)] hover:text-white transition-all shadow-[1px_1px_0_var(--ink)] rounded-sm"
-              title="Expand sidebar"
+              className="w-8 h-8 mx-auto border border-[var(--ink)] bg-[var(--bg-card)] flex items-center justify-center text-[var(--ink)] hover:bg-[var(--ink)] hover:text-white transition-all shadow-[1px_1px_0_var(--ink)] rounded-sm cursor-pointer"
+              title="Expand sidebar (Ctrl+B)"
+              aria-label="Expand sidebar"
             >
               <PanelLeftOpen size={16} />
             </button>
@@ -125,20 +137,15 @@ export default function SidebarClient() {
               <span className="font-poster text-[0.72rem] tracking-[0.2em] uppercase text-[var(--vintage-teal)] font-bold">
                 FOLIO MMXXVI
               </span>
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-[0.68rem] text-[var(--ink-faint)] tracking-widest">
-                  N° 127
-                </span>
-                <button
-                  type="button"
-                  onClick={toggleCollapse}
-                  className="p-1 border border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-light)] hover:text-[var(--ink)] hover:border-[var(--ink)] rounded-sm transition-all ml-1"
-                  title="Collapse sidebar (Ctrl+B)"
-                  aria-label="Collapse sidebar"
-                >
-                  <PanelLeftClose size={13} />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={toggleCollapse}
+                className="p-1 border border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-light)] hover:text-[var(--ink)] hover:border-[var(--ink)] rounded-sm transition-all cursor-pointer"
+                title="Collapse sidebar (Ctrl+B)"
+                aria-label="Collapse sidebar"
+              >
+                <PanelLeftClose size={14} />
+              </button>
             </div>
             <h2 className="font-serif text-lg font-bold text-[var(--ink)] tracking-tight mt-0.5">
               Karthik M.
@@ -159,7 +166,7 @@ export default function SidebarClient() {
             />
           )}
 
-          {NAV_ITEMS.map(({ id, num, label, icon: Icon }, idx) => {
+          {NAV_ITEMS.map(({ id, num, label }, idx) => {
             const isActive = activeIdx === idx;
 
             if (isCollapsed) {
@@ -221,28 +228,209 @@ export default function SidebarClient() {
             );
           })}
         </nav>
+
+        {/* Tactile Sidebar Controls: ASCII Canvas & Folio Stamper */}
+        {!isCollapsed ? (
+          <div className="mt-3 pt-2.5 border-t border-[var(--ink-rule)] space-y-3">
+            {/* 1. ASCII Canvas Background Controller */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="font-poster text-[0.65rem] tracking-[0.16em] uppercase text-[var(--vintage-teal)] font-bold flex items-center gap-1">
+                  <span>🎛</span>
+                  <span>CANVAS APPARATUS</span>
+                </span>
+                <span className="font-mono text-[0.58rem] text-[var(--ink-faint)]">
+                  {Math.round(asciiConfig.opacity * 100)}%
+                </span>
+              </div>
+
+              {/* Scene Selector */}
+              <div className="grid grid-cols-3 gap-1">
+                {SCENES.map((scene) => (
+                  <button
+                    key={scene.id}
+                    type="button"
+                    onClick={() => {
+                      playSwitchSound();
+                      updateAsciiConfig({ scene: scene.id });
+                    }}
+                    className={`py-0.5 px-1 border text-center transition-all ${
+                      asciiConfig.scene === scene.id
+                        ? 'border-[var(--ink)] bg-[var(--vintage-teal)] text-white font-bold shadow-[1px_1px_0_var(--ink)]'
+                        : 'border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-light)] hover:text-[var(--ink)] hover:border-[var(--ink)]'
+                    }`}
+                    title={`Select ${scene.label} scene`}
+                  >
+                    <span className="block text-[0.7rem] leading-none">{scene.icon}</span>
+                    <span className="font-poster text-[0.55rem] uppercase tracking-wider block mt-0.5 truncate">
+                      {scene.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Style Selector */}
+              <div className="grid grid-cols-3 gap-1">
+                {STYLES.map((style) => (
+                  <button
+                    key={style.id}
+                    type="button"
+                    onClick={() => {
+                      playSwitchSound();
+                      updateAsciiConfig({ style: style.id });
+                    }}
+                    className={`py-0.5 px-1 border text-center transition-all ${
+                      asciiConfig.style === style.id
+                        ? 'border-[var(--ink)] bg-[var(--vintage-orange)] text-white font-bold shadow-[1px_1px_0_var(--ink)]'
+                        : 'border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-light)] hover:text-[var(--ink)] hover:border-[var(--ink)]'
+                    }`}
+                    title={`Render as ${style.label}`}
+                  >
+                    <span className="font-poster text-[0.55rem] uppercase tracking-wider">
+                      {style.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Luminescence Level */}
+              <div className="flex items-center justify-between gap-1">
+                {[
+                  { label: 'Subtle', val: 0.18 },
+                  { label: 'Medium', val: 0.28 },
+                  { label: 'Vivid', val: 0.44 },
+                ].map((lvl) => (
+                  <button
+                    key={lvl.label}
+                    type="button"
+                    onClick={() => {
+                      playSwitchSound();
+                      updateAsciiConfig({ opacity: lvl.val });
+                    }}
+                    className={`flex-1 py-0.5 text-[0.55rem] font-mono border transition-all ${
+                      Math.abs(asciiConfig.opacity - lvl.val) < 0.05
+                        ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg-surface)] font-bold'
+                        : 'border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-faint)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {lvl.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 2. Folio Wax Seal & Stamper Tool (Moved to Sidebar) */}
+            <div className="pt-2 border-t border-[var(--ink-rule)] space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="font-poster text-[0.65rem] tracking-[0.16em] uppercase text-[var(--vintage-terracotta)] font-bold flex items-center gap-1">
+                  <span>🏮</span>
+                  <span>FOLIO STAMPER</span>
+                </span>
+                {stampData.stamps.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSwitchSound();
+                      updateStampState({ stamps: [] });
+                    }}
+                    className="text-[0.55rem] font-mono text-[var(--ink-faint)] hover:text-red-600 underline"
+                    title="Clear all stamps from folio"
+                  >
+                    Clear ({stampData.stamps.length})
+                  </button>
+                )}
+              </div>
+
+              {/* Main Stamp Mode Toggle Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  playSwitchSound();
+                  updateStampState({ isStampMode: !stampData.isStampMode });
+                }}
+                className={`w-full py-1 px-2 border text-[0.62rem] font-poster uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-[1px_1px_0_var(--ink)] ${
+                  stampData.isStampMode
+                    ? 'border-[var(--ink)] bg-[var(--vintage-terracotta)] text-white font-bold'
+                    : 'border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink)] hover:border-[var(--ink)]'
+                }`}
+                title={stampData.isStampMode ? 'Stamping active: Click anywhere on folio to place seal' : 'Activate Folio Stamper'}
+              >
+                <span>{stampData.isStampMode ? '● STAMPING ACTIVE' : '○ ACTIVATE STAMP'}</span>
+              </button>
+
+              {/* Seal Selection Chips */}
+              <div className="grid grid-cols-3 gap-1">
+                {STAMP_TYPES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      playSwitchSound();
+                      updateStampState({ selectedStamp: t, isStampMode: true });
+                    }}
+                    className={`py-0.5 px-1 border text-center text-[0.55rem] font-mono uppercase tracking-wider transition-all truncate ${
+                      stampData.selectedStamp.id === t.id
+                        ? 'border-[var(--ink)] bg-[var(--bg-surface)] text-[var(--ink)] font-bold shadow-[1px_1px_0_var(--ink)]'
+                        : 'border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-faint)] hover:text-[var(--ink)]'
+                    }`}
+                    style={{ color: stampData.selectedStamp.id === t.id ? t.color : undefined }}
+                    title={t.text}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* Collapsed Mini Controls Stack */
+          <div className="mt-3 pt-3 border-t border-[var(--ink-rule)] space-y-2 text-center">
+            {/* Canvas Scene Cycle */}
+            <button
+              type="button"
+              onClick={() => {
+                playSwitchSound();
+                const nextIdx = (SCENES.findIndex((s) => s.id === asciiConfig.scene) + 1) % SCENES.length;
+                updateAsciiConfig({ scene: SCENES[nextIdx].id });
+              }}
+              className="w-8 h-8 mx-auto border border-[var(--ink)] bg-[var(--bg-card)] flex items-center justify-center text-xs shadow-[1px_1px_0_var(--ink)] rounded-sm hover:scale-105 transition-transform cursor-pointer"
+              title={`Canvas: ${asciiConfig.scene} (Click to cycle)`}
+            >
+              {SCENES.find((s) => s.id === asciiConfig.scene)?.icon || '🏛'}
+            </button>
+
+            {/* Stamper Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                playSwitchSound();
+                updateStampState({ isStampMode: !stampData.isStampMode });
+              }}
+              className={`w-8 h-8 mx-auto border flex items-center justify-center text-xs shadow-[1px_1px_0_var(--ink)] rounded-sm transition-all cursor-pointer ${
+                stampData.isStampMode
+                  ? 'bg-[var(--vintage-terracotta)] text-white border-[var(--ink)]'
+                  : 'bg-[var(--bg-card)] text-[var(--ink)] border-[var(--ink-rule)] hover:border-[var(--ink)]'
+              }`}
+              title={stampData.isStampMode ? 'Stamping Active (Click folio to seal)' : 'Activate Folio Stamper'}
+            >
+              🏮
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Footer controls & geographic coordinates */}
-      <div className="pt-3 border-t border-[var(--ink-rule)] space-y-2.5">
+      {/* Footer controls */}
+      <div className="pt-3 border-t border-[var(--ink-rule)] space-y-2">
         {isCollapsed ? (
           /* Collapsed Mini Footer Controls */
           <div className="flex flex-col items-center gap-2">
-            <ThemeControls />
+            <ThemeControls compact={true} />
           </div>
         ) : (
           /* Expanded Full Footer Controls */
           <>
             <div className="flex items-center justify-between">
               <ThemeControls />
-              <div className="text-right">
-                <span className="block font-mono text-[0.62rem] text-[var(--ink-faint)]">
-                  MYSURU · IN
-                </span>
-                <span className="block font-mono text-[0.58rem] text-[var(--ink-faint)]">
-                  12.305° N 76.655° E
-                </span>
-              </div>
             </div>
 
             <div className="text-[0.65rem] font-editorial-body italic text-[var(--ink-faint)] text-center leading-tight">

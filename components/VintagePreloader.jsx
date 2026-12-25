@@ -1,27 +1,18 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { playKeySound, playStampSound, playSwitchSound } from '@/lib/sound';
+import { playStampSound, playSwitchSound } from '@/lib/sound';
 
 /**
- * VintagePreloader — Inspired by the 1895 Belle Époque Lithograph
- * ("Vélodrome d'Hiver — Exposition Internationale du Sport Vélocipédique")
- * 
- * Features:
- * 1. Classical Architectural Pavilion facade sketch with pennants & arched banner
- * 2. Sweeping arched display title: "PORTFOLIO MMXXVI" curving over sunburst rays
- * 3. Radiant amber-gold central sunburst halo with Art Nouveau flowing ribbons & fine spoke wheels
- * 4. Dual vintage carriage lanterns casting warm diagonal light beams
- * 5. Deep indigo exhibition plinth with gold lettering: "EXPOSITION INTERNATIONALE DE L'INGÉNIERIE & DU CODE"
- * 6. Measured, deliberate pacing (~3.6s) with milestone sound cues and instant skip on click/Space
+ * Fast, Plain-English Portfolio Intro Preloader (~0.95s total)
+ * Skippable immediately via click, Space, Enter, or Escape.
  */
 export default function VintagePreloader() {
-  const [phase, setPhase] = useState('active'); // 'active' | 'stamped' | 'lifting' | 'done'
+  const [phase, setPhase] = useState('active'); // 'active' | 'ready' | 'lifting' | 'done'
   const [progress, setProgress] = useState(0);
-  const [statusText, setStatusText] = useState('1. DRESSANT LES PLANS · [DRAFTING BLUEPRINTS]');
+  const [statusText, setStatusText] = useState('Loading portfolio...');
   const soundPlayedRef = useRef(false);
 
-  // Complete and enter the portfolio
   const completeIntro = useCallback(() => {
     if (phase === 'lifting' || phase === 'done') return;
 
@@ -32,20 +23,17 @@ export default function VintagePreloader() {
       playSwitchSound();
     }
 
-    setPhase('stamped');
+    setPhase('lifting');
     setTimeout(() => {
-      setPhase('lifting');
-      setTimeout(() => {
-        setPhase('done');
-        try {
-          sessionStorage.setItem('folio-preloader-seen', 'true');
-          document.documentElement.classList.add('preloader-skipped');
-        } catch (e) {}
-      }, 700);
-    }, 280);
+      setPhase('done');
+      try {
+        sessionStorage.setItem('folio-preloader-seen', 'true');
+        document.documentElement.classList.add('preloader-skipped');
+      } catch (e) {}
+    }, 320);
   }, [phase]);
 
-  // Synchronous initial check & event listener setup
+  // Skip automatically on returning visits or reduced motion
   useEffect(() => {
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const forceReplay = urlParams?.get('intro') === '1' || urlParams?.get('replay') === '1';
@@ -59,17 +47,16 @@ export default function VintagePreloader() {
       }
     } catch (e) {}
 
-    // Respect user reduced-motion setting
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setPhase('done');
       document.documentElement.classList.add('preloader-skipped');
       return;
     }
 
-    // Custom replay event listener (e.g. from sidebar footer button)
     const handleReplay = () => {
       soundPlayedRef.current = false;
       setProgress(0);
+      setStatusText('Loading portfolio...');
       setPhase('active');
       document.documentElement.classList.remove('preloader-skipped');
     };
@@ -80,7 +67,7 @@ export default function VintagePreloader() {
     };
   }, []);
 
-  // Keyboard shortcut listener (Space, Enter, Escape to enter immediately)
+  // Keyboard shortcuts to skip immediately
   useEffect(() => {
     if (phase === 'done') return;
 
@@ -95,41 +82,31 @@ export default function VintagePreloader() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [phase, completeIntro]);
 
-  // Measured, unhurried counter progression (~3.6 seconds total)
+  // Snappy progress (~550ms fill + 100ms hold + 320ms fade = < 1 second)
   useEffect(() => {
     if (phase !== 'active') return;
 
     let current = 0;
     const interval = setInterval(() => {
-      // Deliberate, smooth pacing: 1% every 34ms ≈ 3.4 seconds to 100%
-      current = Math.min(100, current + 1);
+      current = Math.min(100, current + 4);
       setProgress(current);
 
-      // Play authentic typewriter key sounds at key milestone marks
-      if (current === 25 || current === 50 || current === 75) {
-        playKeySound();
-      }
-
-      // French exhibition milestone captions with English subtitles
-      if (current < 26) {
-        setStatusText('1. DRESSANT LES PLANS · [DRAFTING BLUEPRINTS]');
-      } else if (current < 56) {
-        setStatusText("2. GRAVURE DE L'APPARATUS · [ENGRAVING APPARATUS]");
-      } else if (current < 86) {
-        setStatusText('3. ACCORD DES SYSTÈMES · [TUNING LOGIC]');
+      if (current < 45) {
+        setStatusText('Loading portfolio...');
+      } else if (current < 85) {
+        setStatusText('Preparing projects & visuals...');
       } else {
-        setStatusText('4. ÉDITION COMPLÈTE · [FOLIO READY]');
+        setStatusText('Ready');
       }
 
       if (current >= 100) {
         clearInterval(interval);
-        setPhase('stamped');
+        setPhase('ready');
         if (!soundPlayedRef.current) {
           playStampSound();
           soundPlayedRef.current = true;
         }
 
-        // Give the user a moment to admire the completed lit poster before lifting
         setTimeout(() => {
           setPhase('lifting');
           setTimeout(() => {
@@ -138,10 +115,10 @@ export default function VintagePreloader() {
               sessionStorage.setItem('folio-preloader-seen', 'true');
               document.documentElement.classList.add('preloader-skipped');
             } catch (e) {}
-          }, 700);
-        }, 800);
+          }, 320);
+        }, 120);
       }
-    }, 34);
+    }, 22);
 
     return () => clearInterval(interval);
   }, [phase]);
@@ -149,363 +126,51 @@ export default function VintagePreloader() {
   if (phase === 'done') return null;
 
   const isLifting = phase === 'lifting';
-  const isStamped = phase === 'stamped' || isLifting;
 
   return (
     <div
       id="vintage-preloader-root"
       role="dialog"
-      aria-label="1895 Belle Époque Exposition Poster Ceremony"
+      aria-label="Loading Karthik M Portfolio"
       aria-modal="true"
       onClick={completeIntro}
-      className={`fixed inset-0 z-[99999] overflow-y-auto overflow-x-hidden flex items-center justify-center p-3 sm:p-6 transition-all duration-700 ease-[cubic-bezier(0.7,0,0.3,1)] ${
+      className={`fixed inset-0 z-[99999] flex items-center justify-center p-4 transition-all duration-300 ease-out ${
         isLifting
-          ? 'opacity-0 scale-[1.03] pointer-events-none'
+          ? 'opacity-0 scale-[1.02] pointer-events-none'
           : 'opacity-100 scale-100 cursor-pointer pointer-events-auto'
       }`}
-      style={{
-        backgroundColor: '#EADBC4',
-        backgroundImage:
-          'radial-gradient(circle at 50% 30%, rgba(245, 194, 93, 0.12) 0%, transparent 70%), radial-gradient(#252D35 0.5px, transparent 0.5px)',
-        backgroundSize: '100% 100%, 18px 18px',
-      }}
     >
-      {/* ========================================================
-          THE 1895 BELLE ÉPOQUE EXHIBITION POSTER FRAME
-          ======================================================== */}
-      <div
-        className="relative w-full max-w-[620px] bg-[#F4ECDC] dark:bg-[#1E252D] text-[#252D35] dark:text-[#F3EBDD] border-[3px] border-[#252D35] dark:border-[#DFB25E]/60 shadow-[8px_12px_0_rgba(37,45,53,0.35)] p-4 sm:p-7 flex flex-col items-center my-auto"
-        onClick={(e) => {
-          // Allow clicking anywhere inside the card to also proceed
-        }}
-      >
-        {/* Fine inner hairline border */}
-        <div className="absolute inset-1.5 border border-[#252D35]/30 dark:border-[#DFB25E]/30 pointer-events-none" />
-
-        {/* Corner decorative bracket rosettes */}
-        <div className="absolute top-2.5 left-2.5 font-spec text-[10px] text-[#252D35]/40 dark:text-[#DFB25E]/50">✦</div>
-        <div className="absolute top-2.5 right-2.5 font-spec text-[10px] text-[#252D35]/40 dark:text-[#DFB25E]/50">✦</div>
-        <div className="absolute bottom-2.5 left-2.5 font-spec text-[10px] text-[#252D35]/40 dark:text-[#DFB25E]/50">✦</div>
-        <div className="absolute bottom-2.5 right-2.5 font-spec text-[10px] text-[#252D35]/40 dark:text-[#DFB25E]/50">✦</div>
-
-        {/* ----------------------------------------------------
-            TOP SECTION: Arched Banner & Classical Architectural Pavilion
-            ---------------------------------------------------- */}
-        <div className="w-full flex flex-col items-center text-center mb-1">
-          {/* Outlined arched banner: "ATELIER DES SYSTÈMES · ANNO MMXXVI" */}
-          <div className="px-4 py-0.5 border-t-2 border-b-2 border-[#252D35] dark:border-[#DFB25E] font-poster text-[11px] sm:text-xs tracking-[0.28em] uppercase font-bold text-[#1C2E42] dark:text-[#DFB25E] mb-2">
-            ATELIER DES SYSTÈMES · ANNO MMXXVI
-          </div>
-
-          {/* SVG Classical Exhibition Palace / Pavilion Facade */}
-          <div className="w-full max-w-[420px] h-14 sm:h-16 text-[#252D35] dark:text-[#DFB25E]/80 opacity-90 my-0.5">
-            <svg viewBox="0 0 400 65" className="w-full h-full" fill="none">
-              {/* Ground & base terrace */}
-              <line x1="20" y1="58" x2="380" y2="58" stroke="currentColor" strokeWidth="1.5" />
-              <line x1="30" y1="61" x2="370" y2="61" stroke="currentColor" strokeWidth="0.8" strokeDasharray="3 3" />
-
-              {/* Left domed pavilion */}
-              <rect x="35" y="30" width="60" height="28" stroke="currentColor" strokeWidth="1.2" />
-              <path d="M 35 30 Q 65 10 95 30 Z" stroke="currentColor" strokeWidth="1.2" />
-              <line x1="65" y1="10" x2="65" y2="4" stroke="currentColor" strokeWidth="1.2" />
-              <polygon points="65,4 72,7 65,10" fill="currentColor" />
-              {/* Glass arched fan window left */}
-              <path d="M 45 58 A 20 20 0 0 1 85 58 Z" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
-
-              {/* Central grand triumphal arch & pediment */}
-              <rect x="155" y="24" width="90" height="34" stroke="currentColor" strokeWidth="1.5" />
-              <polygon points="150,24 200,8 250,24" stroke="currentColor" strokeWidth="1.5" />
-              <circle cx="200" cy="18" r="3" fill="currentColor" />
-              <line x1="200" y1="8" x2="200" y2="1" stroke="currentColor" strokeWidth="1.2" />
-              <polygon points="200,1 210,4 200,7" fill="currentColor" />
-              {/* Triumphal portal arch */}
-              <path d="M 175 58 A 25 25 0 0 1 225 58" stroke="currentColor" strokeWidth="1.5" />
-              <line x1="175" y1="58" x2="175" y2="42" stroke="currentColor" strokeWidth="1" />
-              <line x1="225" y1="58" x2="225" y2="42" stroke="currentColor" strokeWidth="1" />
-
-              {/* Right domed pavilion */}
-              <rect x="305" y="30" width="60" height="28" stroke="currentColor" strokeWidth="1.2" />
-              <path d="M 305 30 Q 335 10 365 30 Z" stroke="currentColor" strokeWidth="1.2" />
-              <line x1="335" y1="10" x2="335" y2="4" stroke="currentColor" strokeWidth="1.2" />
-              <polygon points="335,4 342,7 335,10" fill="currentColor" />
-              {/* Glass arched fan window right */}
-              <path d="M 315 58 A 20 20 0 0 1 355 58 Z" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" />
-
-              {/* Classical Colonnades linking pavilions */}
-              <line x1="95" y1="38" x2="155" y2="38" stroke="currentColor" strokeWidth="1" />
-              <line x1="110" y1="38" x2="110" y2="58" stroke="currentColor" strokeWidth="0.8" />
-              <line x1="125" y1="38" x2="125" y2="58" stroke="currentColor" strokeWidth="0.8" />
-              <line x1="140" y1="38" x2="140" y2="58" stroke="currentColor" strokeWidth="0.8" />
-
-              <line x1="250" y1="38" x2="305" y2="38" stroke="currentColor" strokeWidth="1" />
-              <line x1="265" y1="38" x2="265" y2="58" stroke="currentColor" strokeWidth="0.8" />
-              <line x1="280" y1="38" x2="280" y2="58" stroke="currentColor" strokeWidth="0.8" />
-              <line x1="295" y1="38" x2="295" y2="58" stroke="currentColor" strokeWidth="0.8" />
-            </svg>
-          </div>
+      <div className="w-full max-w-md rounded-3xl border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] backdrop-blur-2xl shadow-2xl p-7 sm:p-9 text-center space-y-5">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[var(--glass-border)] bg-[var(--bg-card)]/70 font-poster text-[0.7rem] tracking-[0.2em] uppercase text-[var(--vintage-teal)] font-bold">
+          <span>Portfolio 2026</span>
         </div>
 
-        {/* ----------------------------------------------------
-            SWEEPING ARCHED TITLE: "PORTFOLIO MMXXVI"
-            (Curved over the top of the sunburst halo like "VELODROME D'HIVER")
-            ---------------------------------------------------- */}
-        <div className="w-full max-w-[460px] h-16 sm:h-20 -mb-2 relative">
-          <svg viewBox="0 0 460 90" className="w-full h-full">
-            <defs>
-              {/* Curved upward arc path */}
-              <path id="archTitlePath" d="M 40 85 Q 230 15 420 85" fill="none" />
-            </defs>
-            {/* Radiating lightning / speed rays flanking the title */}
-            <path
-              d="M 50 78 L 30 70 L 45 65 L 20 55 M 410 78 L 430 70 L 415 65 L 440 55"
-              stroke="#1C2E42"
-              strokeWidth="1.2"
-              fill="none"
-              className="dark:stroke-[#DFB25E]"
-            />
-            <text
-              fill="#1C2E42"
-              className="font-poster text-[32px] sm:text-[38px] font-extrabold tracking-[0.14em] uppercase dark:fill-[#F3EBDD]"
-              style={{ filter: 'drop-shadow(1px 2px 0 rgba(223, 178, 94, 0.4))' }}
-            >
-              <textPath href="#archTitlePath" startOffset="50%" textAnchor="middle">
-                PORTFOLIO MMXXVI
-              </textPath>
-            </text>
-          </svg>
+        <div className="space-y-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[var(--ink)] tracking-tight">
+            Karthik M.
+          </h1>
+          <p className="text-sm text-[var(--ink-light)] font-sans">
+            Computer Science Engineer &middot; Edge AI &middot; Systems
+          </p>
         </div>
 
-        {/* ----------------------------------------------------
-            CENTER ARTWORK: The Radiant Sunburst Halo & Spoked Apparatus
-            ---------------------------------------------------- */}
-        <div className="relative w-full flex items-center justify-center my-1">
-          {/* Left Art Nouveau Flowing Ribbon & Rosette */}
-          <div className="hidden sm:block absolute left-2 top-1/2 -translate-y-1/2 w-14 h-28 pointer-events-none opacity-85 text-[#1C2E42] dark:text-[#DFB25E]">
-            <svg viewBox="0 0 50 100" className="w-full h-full" fill="none" stroke="currentColor">
-              <circle cx="35" cy="20" r="8" strokeWidth="1.2" fill="#EADBC4" />
-              <path d="M 35 20 C 15 35, 10 55, 30 70 C 45 80, 20 95, 10 98" strokeWidth="1.5" />
-              <path d="M 38 22 C 18 37, 13 57, 33 72" strokeWidth="0.8" strokeDasharray="2 2" />
-            </svg>
-          </div>
-
-          {/* Right Art Nouveau Flowing Ribbon & Rosette */}
-          <div className="hidden sm:block absolute right-2 top-1/2 -translate-y-1/2 w-14 h-28 pointer-events-none opacity-85 text-[#1C2E42] dark:text-[#DFB25E] scale-x-[-1]">
-            <svg viewBox="0 0 50 100" className="w-full h-full" fill="none" stroke="currentColor">
-              <circle cx="35" cy="20" r="8" strokeWidth="1.2" fill="#EADBC4" />
-              <path d="M 35 20 C 15 35, 10 55, 30 70 C 45 80, 20 95, 10 98" strokeWidth="1.5" />
-              <path d="M 38 22 C 18 37, 13 57, 33 72" strokeWidth="0.8" strokeDasharray="2 2" />
-            </svg>
-          </div>
-
-          {/* Central Circular Halo with Radiant Sunburst & Spokes */}
-          <div className="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full flex items-center justify-center shadow-inner">
-            {/* Luminous Warm Amber Gold Background Wash */}
+        {/* Smooth Progress Bar */}
+        <div className="space-y-2 pt-1">
+          <div className="w-full h-2 rounded-full bg-[var(--bg-card-alt)] overflow-hidden border border-[var(--glass-border)]">
             <div
-              className="absolute inset-0 rounded-full border-2 border-[#252D35] dark:border-[#DFB25E]"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 50%, #F5C25D 0%, #E8AF47 60%, #D4902B 100%)',
-              }}
+              className="h-full rounded-full bg-gradient-to-r from-[var(--vintage-teal)] to-[var(--vintage-orange)] transition-all duration-75"
+              style={{ width: `${progress}%` }}
             />
-
-            {/* Delicate Beaded Pearl Ring */}
-            <svg className="absolute inset-2 w-[calc(100%-16px)] h-[calc(100%-16px)] pointer-events-none" viewBox="0 0 200 200">
-              <circle
-                cx="100"
-                cy="100"
-                r="92"
-                fill="none"
-                stroke="#1C2E42"
-                strokeWidth="1.5"
-                strokeDasharray="2 4"
-                opacity="0.65"
-              />
-            </svg>
-
-            {/* Radiating Sunburst Rays (gentle rotation) */}
-            <div className="absolute inset-3 rounded-full animate-[sunburstRotate_90s_linear_infinite] pointer-events-none opacity-40">
-              <svg viewBox="0 0 200 200" className="w-full h-full">
-                {[...Array(24)].map((_, i) => (
-                  <line
-                    key={i}
-                    x1="100"
-                    y1="100"
-                    x2={100 + 90 * Math.cos((i * 15 * Math.PI) / 180)}
-                    y2={100 + 90 * Math.sin((i * 15 * Math.PI) / 180)}
-                    stroke="#1C2E42"
-                    strokeWidth="0.8"
-                  />
-                ))}
-              </svg>
-            </div>
-
-            {/* Active Drawing Ink Arc Gauge */}
-            <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 200 200">
-              <circle
-                cx="100"
-                cy="100"
-                r="78"
-                fill="none"
-                stroke="#1C2E42"
-                strokeWidth="4"
-                strokeDasharray={490}
-                strokeDashoffset={490 - (490 * progress) / 100}
-                strokeLinecap="round"
-                className="transition-[stroke-dashoffset] duration-100 ease-linear"
-              />
-            </svg>
-
-            {/* Inner Content: Progress Counter OR Final Stamped Wax Monogram */}
-            {!isStamped ? (
-              <div className="relative z-10 flex flex-col items-center justify-center text-center p-3 rounded-full bg-[#F4ECDC]/90 dark:bg-[#1E252D]/90 border border-[#252D35]/40 w-32 h-32 sm:w-36 sm:h-36 shadow-md">
-                <span className="font-spec text-[9px] tracking-[0.22em] text-[#1C2E42]/70 dark:text-[#DFB25E] uppercase font-bold">
-                  PROGRESSION
-                </span>
-                <div className="font-poster text-3xl sm:text-4xl font-extrabold text-[#1C2E42] dark:text-[#F3EBDD] tracking-tight leading-none my-0.5">
-                  {progress}
-                  <span className="text-xl sm:text-2xl text-[#B95B37] ml-0.5">%</span>
-                </div>
-                <div className="w-8 h-0.5 bg-[#B95B37] my-1" />
-                <span className="font-editorial-body italic text-[11px] sm:text-xs text-[#252D35]/80 dark:text-[#F3EBDD]/80 leading-none">
-                  Karthik M.
-                </span>
-              </div>
-            ) : (
-              /* The Stamped Official Wax Seal */
-              <div
-                className="relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center text-center shadow-2xl border-4 border-[#8B3B1E] bg-gradient-to-br from-[#D96B43] via-[#B95B37] to-[#8C3C1E] animate-[stampImpact_0.25s_cubic-bezier(0.175,0.885,0.32,1.275)_forwards]"
-                style={{
-                  boxShadow:
-                    'inset 0 2px 4px rgba(255,255,255,0.4), inset 0 -3px 6px rgba(0,0,0,0.5), 0 8px 24px rgba(185,91,55,0.5)',
-                }}
-              >
-                <div className="absolute inset-1.5 rounded-full border border-dashed border-[#F3EBDD]/60 pointer-events-none" />
-                <span className="font-spec text-[8px] tracking-[0.24em] text-[#F3EBDD]/90 uppercase font-bold">
-                  EXPOSITION
-                </span>
-                <span className="font-poster text-3xl sm:text-4xl text-[#F3EBDD] font-extrabold tracking-wider leading-none my-0.5">
-                  KM
-                </span>
-                <span className="font-spec text-[8px] tracking-[0.16em] text-[#F3EBDD]/90">
-                  EST. 2026
-                </span>
-              </div>
-            )}
+          </div>
+          <div className="flex items-center justify-between text-xs font-mono text-[var(--ink-faint)]">
+            <span>{statusText}</span>
+            <span className="font-bold text-[var(--ink)]">{progress}%</span>
           </div>
         </div>
 
-        {/* Milestone Status Caption */}
-        <div className="my-2 text-center">
-          <div className="font-spec text-[11px] sm:text-xs font-bold tracking-[0.18em] text-[#1C2E42] dark:text-[#DFB25E] uppercase">
-            {statusText}
-          </div>
-          <div className="font-editorial-body italic text-xs text-[#252D35]/70 dark:text-[#F3EBDD]/60 mt-0.5">
-            Architectural Field Journal &amp; Technical Treatise
-          </div>
-        </div>
-
-        {/* ----------------------------------------------------
-            BOTTOM PLINTH & LANTERNS (Authentic to the 1895 Poster)
-            ---------------------------------------------------- */}
-        <div className="relative w-full mt-1">
-          {/* Left Brass Carriage Lantern with Warm Light Beam */}
-          <div className="absolute -left-2 -top-5 z-20 flex flex-col items-center">
-            {/* Lantern Icon SVG */}
-            <svg viewBox="0 0 32 36" className="w-7 h-8 text-[#252D35] dark:text-[#DFB25E]" fill="none">
-              <circle cx="16" cy="18" r="10" stroke="currentColor" strokeWidth="2" fill="#DFB25E" />
-              <circle cx="16" cy="18" r="6" fill="#FFF2B2" />
-              <path d="M 16 8 L 16 2 M 12 2 L 20 2" stroke="currentColor" strokeWidth="1.5" />
-              <rect x="13" y="28" width="6" height="5" fill="currentColor" />
-            </svg>
-            {/* Projected Diagonal Light Beam */}
-            <div
-              className={`w-28 h-20 origin-top-left -rotate-12 pointer-events-none transition-opacity duration-500 ${
-                isStamped ? 'opacity-85' : 'opacity-40 animate-[lanternBeamPulse_2.5s_ease-in-out_infinite]'
-              }`}
-              style={{
-                background:
-                  'radial-gradient(ellipse at 0% 0%, rgba(245, 194, 93, 0.45) 0%, rgba(245, 194, 93, 0.12) 50%, transparent 80%)',
-                clipPath: 'polygon(0% 0%, 100% 40%, 80% 100%, 0% 10%)',
-              }}
-            />
-          </div>
-
-          {/* Right Brass Carriage Lantern with Warm Light Beam */}
-          <div className="absolute -right-2 -top-5 z-20 flex flex-col items-center">
-            {/* Lantern Icon SVG */}
-            <svg viewBox="0 0 32 36" className="w-7 h-8 text-[#252D35] dark:text-[#DFB25E]" fill="none">
-              <circle cx="16" cy="18" r="10" stroke="currentColor" strokeWidth="2" fill="#DFB25E" />
-              <circle cx="16" cy="18" r="6" fill="#FFF2B2" />
-              <path d="M 16 8 L 16 2 M 12 2 L 20 2" stroke="currentColor" strokeWidth="1.5" />
-              <rect x="13" y="28" width="6" height="5" fill="currentColor" />
-            </svg>
-            {/* Projected Diagonal Light Beam */}
-            <div
-              className={`w-28 h-20 origin-top-right rotate-12 pointer-events-none transition-opacity duration-500 ${
-                isStamped ? 'opacity-85' : 'opacity-40 animate-[lanternBeamPulse_2.5s_ease-in-out_infinite]'
-              }`}
-              style={{
-                background:
-                  'radial-gradient(ellipse at 100% 0%, rgba(245, 194, 93, 0.45) 0%, rgba(245, 194, 93, 0.12) 50%, transparent 80%)',
-                clipPath: 'polygon(100% 0%, 0% 40%, 20% 100%, 100% 10%)',
-              }}
-            />
-          </div>
-
-          {/* Row of small carriage bells / decorative tassels */}
-          <div className="flex justify-center items-center gap-3 text-[#252D35]/50 dark:text-[#DFB25E]/60 text-xs mb-1">
-            <span>🔔</span>
-            <span>🔔</span>
-            <span>🔔</span>
-            <span>🔔</span>
-            <span>🔔</span>
-          </div>
-
-          {/* The Solid Indigo Plinth / Cartouche */}
-          <div className="w-full bg-[#1C2E42] text-[#F4ECDC] border-2 border-[#252D35] dark:border-[#DFB25E] p-3 sm:p-4 text-center shadow-lg relative">
-            {/* Plinth corner brackets */}
-            <div className="absolute top-1 left-1.5 text-[9px] text-[#DFB25E]/80">⌜</div>
-            <div className="absolute top-1 right-1.5 text-[9px] text-[#DFB25E]/80">⌝</div>
-            <div className="absolute bottom-1 left-1.5 text-[9px] text-[#DFB25E]/80">⌞</div>
-            <div className="absolute bottom-1 right-1.5 text-[9px] text-[#DFB25E]/80">⌟</div>
-
-            <div className="font-poster text-[11px] sm:text-xs tracking-[0.24em] uppercase text-[#DFB25E] font-bold">
-              EXPOSITION INTERNATIONALE
-            </div>
-
-            <div className="font-poster text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-[#F4ECDC] leading-snug my-0.5">
-              SYSTÈMES &amp; CRAFT INFORMATIQUE
-            </div>
-
-            <div className="font-spec text-[10px] sm:text-[11px] tracking-[0.18em] text-[#DFB25E] uppercase">
-              KARTHIK M. — ARCHIVAL EDITION · EST. 2026
-            </div>
-
-            {/* Skip / Enter Action */}
-            <div className="mt-3 pt-2 border-t border-[#DFB25E]/30 flex flex-col sm:flex-row items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  completeIntro();
-                }}
-                className="px-4 py-1.5 bg-[#DFB25E] hover:bg-[#F5C25D] text-[#1C2E42] font-poster text-xs uppercase tracking-[0.16em] font-bold border border-[#1C2E42] shadow-[2px_2px_0_#0D1722] active:translate-x-0.5 active:translate-y-0.5 transition-all"
-              >
-                ENTRER DANS LE FOLIO [↵ Space]
-              </button>
-              <span className="font-editorial-body italic text-xs text-[#F4ECDC]/70">
-                Clicquez n&apos;importe où pour ouvrir
-              </span>
-            </div>
-          </div>
-
-          {/* Lithographer imprint footer */}
-          <div className="w-full flex justify-between items-center text-[8px] sm:text-[9px] font-spec tracking-widest text-[#252D35]/60 dark:text-[#DFB25E]/50 uppercase mt-2 px-1">
-            <span>IMP. LITH. ATELIER KARTHIK M.</span>
-            <span>ÉDITION N° 127</span>
-            <span>MYSURU · IN</span>
-          </div>
-        </div>
+        <p className="text-[0.72rem] text-[var(--ink-faint)] font-sans">
+          Click anywhere or press Space to skip
+        </p>
       </div>
     </div>
   );

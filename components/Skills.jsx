@@ -1,58 +1,58 @@
 'use client';
 
-import { Wrench, Sparkles, Code2, Cpu, Database, Terminal } from 'lucide-react';
+import { Code2, Cpu, Database, Terminal } from 'lucide-react';
 
 const SKILL_DIVISIONS = [
   {
-    num: 'PLATE I',
-    name: 'Foundational Dialects & Logic',
+    num: '01',
+    name: 'Programming Languages',
     icon: Code2,
     accent: 'var(--vintage-teal)',
     skills: [
-      { name: 'Java', level: 5, note: 'Primary Backend & High-Concurrency Systems' },
-      { name: 'Python', level: 5, note: 'AI/ML, Research Pipelines & Scripting' },
-      { name: 'C', level: 4, note: 'Hardware Interfaces & Memory Primitives' },
-      { name: 'TypeScript', level: 4, note: 'Type-Safe Web & Full-Stack Tooling' },
-      { name: 'JavaScript (ES6+)', level: 4, note: 'Interactive Web & Node Runtimes' },
+      { name: 'Java', level: 5, note: 'Backend services & high-concurrency systems' },
+      { name: 'Python', level: 5, note: 'AI/ML, research pipelines & scripting' },
+      { name: 'C', level: 4, note: 'Low-level systems & memory management' },
+      { name: 'TypeScript', level: 4, note: 'Type-safe full-stack web apps' },
+      { name: 'JavaScript (ES6+)', level: 4, note: 'Modern web & Node.js runtimes' },
     ],
   },
   {
-    num: 'PLATE II',
-    name: 'Constrained Intelligence & Neural Kernels',
+    num: '02',
+    name: 'AI, Machine Learning & Edge',
     icon: Cpu,
     accent: 'var(--vintage-orange)',
     skills: [
-      { name: 'TinyLlama & Ollama', level: 5, note: 'Quantized LLM Execution on ARM Silicon' },
-      { name: 'Machine Learning', level: 4, note: 'Supervised Learning, Regressors, Ensembles' },
-      { name: 'Computer Vision', level: 4, note: 'OCR, Bounding Box Parsing, Feature Maps' },
-      { name: 'Raspberry Pi / Edge AI', level: 5, note: 'Fully Offline Hardware Deployments' },
-      { name: 'TinyML Primitives', level: 4, note: 'Memory-Capped Edge Reasoning Architectures' },
+      { name: 'TinyLlama & Ollama', level: 5, note: 'Quantized LLMs on ARM devices' },
+      { name: 'Machine Learning', level: 4, note: 'Supervised models & gradient boosting' },
+      { name: 'Computer Vision', level: 4, note: 'OCR, layout parsing & document analysis' },
+      { name: 'Raspberry Pi / Edge AI', level: 5, note: 'Fully offline hardware deployments' },
+      { name: 'TinyML', level: 4, note: 'Memory-capped edge reasoning' },
     ],
   },
   {
-    num: 'PLATE III',
-    name: 'Architectural Foundries & Data Stores',
+    num: '03',
+    name: 'Backend & Databases',
     icon: Database,
     accent: 'var(--vintage-indigo)',
     skills: [
-      { name: 'Spring Boot', level: 4, note: 'Enterprise Microservices & Dependency Injection' },
-      { name: 'Node.js & Express', level: 4, note: 'Asynchronous Services & RESTful Gateways' },
-      { name: 'Flask & FastAPI', level: 4, note: 'High-Throughput ML Serving Endpoints' },
-      { name: 'SQLite & Vector Buffers', level: 5, note: 'Embedded Air-Gapped Knowledge Stores' },
-      { name: 'PostgreSQL & Supabase', level: 4, note: 'Relational Schemas & Realtime Data' },
+      { name: 'Spring Boot', level: 4, note: 'Enterprise microservices & APIs' },
+      { name: 'Node.js & Express', level: 4, note: 'Async web servers & REST APIs' },
+      { name: 'Flask & FastAPI', level: 4, note: 'ML model serving endpoints' },
+      { name: 'SQLite & Vector Search', level: 5, note: 'Embedded offline knowledge stores' },
+      { name: 'PostgreSQL & Supabase', level: 4, note: 'Relational schemas & realtime apps' },
     ],
   },
   {
-    num: 'PLATE IV',
-    name: 'Field Crucible & Orchestration',
+    num: '04',
+    name: 'DevOps & Tools',
     icon: Terminal,
     accent: 'var(--vintage-olive)',
     skills: [
-      { name: 'Docker & Containers', level: 4, note: 'Reproducible Build Environments' },
-      { name: 'Git & GitHub Workflows', level: 5, note: 'Branching, Automation & Open Source' },
-      { name: 'Linux / Unix Core', level: 4, note: 'POSIX Shell Scripting & Daemon Management' },
-      { name: 'AWS Cloud Primitives', level: 3, note: 'EC2, S3, Edge Lambda Functions' },
-      { name: 'REST & API Protocols', level: 5, note: 'Schema Validation & Payload Optimization' },
+      { name: 'Docker & Containers', level: 4, note: 'Reproducible builds & deployment' },
+      { name: 'Git & GitHub', level: 5, note: 'Version control, CI & open source' },
+      { name: 'Linux / Unix', level: 4, note: 'Shell scripting & server management' },
+      { name: 'AWS', level: 3, note: 'EC2, S3 & serverless functions' },
+      { name: 'REST APIs', level: 5, note: 'Schema design & performance tuning' },
     ],
   },
 ];
@@ -64,96 +64,70 @@ export default function Skills() {
       <div className="editorial-section-header">
         <div>
           <span className="editorial-section-tag">
-            FOLIO V &nbsp;·&nbsp; THE ARCHIVAL COMPENDIUM
+            05 &nbsp;&middot;&nbsp; Technical Stack
           </span>
           <h2 className="editorial-section-title">
-            <span className="editorial-section-number">V.</span>
-            <span>Technical Disciplines &amp; Crafts</span>
+            <span>Skills &amp; Tools</span>
           </h2>
           <p className="editorial-section-sub">
-            An organized survey of computational tools, engineering dialects, and applied practices.
+            Languages, frameworks, AI tooling, and infrastructure I work with daily.
           </p>
         </div>
       </div>
 
-      {/* Skills 4-Division Editorial Plate Layout */}
+      {/* 4-Card Skills Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {SKILL_DIVISIONS.map((division, idx) => {
           const Icon = division.icon;
           return (
             <div
               key={idx}
-              className="journal-card corner-brackets p-5 sm:p-6 bg-[var(--bg-card)] flex flex-col justify-between"
+              className="journal-card corner-brackets p-6 flex flex-col justify-between"
             >
               <div>
-                {/* Plate Sub-Header */}
-                <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--ink-rule)]">
-                  <div className="flex items-center gap-2">
-                    <Icon size={16} style={{ color: division.accent }} />
-                    <span className="font-poster text-xs uppercase tracking-[0.15em] font-bold text-[var(--ink)]">
+                <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[var(--ink-rule)]">
+                  <div className="flex items-center gap-2.5">
+                    <Icon size={17} style={{ color: division.accent }} />
+                    <span className="font-sans text-sm font-bold text-[var(--ink)]">
                       {division.name}
                     </span>
                   </div>
-                  <span className="font-mono text-[0.65rem] text-[var(--ink-faint)] tracking-widest">
+                  <span className="font-mono text-xs text-[var(--ink-faint)]">
                     {division.num}
                   </span>
                 </div>
 
-                {/* Skills Specimen Rows */}
-                <div className="space-y-3.5">
+                <div className="space-y-4">
                   {division.skills.map((skill, sIdx) => (
-                    <div key={sIdx} className="group">
-                      <div className="flex items-baseline justify-between mb-1">
-                        <span className="font-serif font-bold text-[0.95rem] text-[var(--ink)]">
+                    <div key={sIdx}>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-serif font-bold text-[0.98rem] text-[var(--ink)]">
                           {skill.name}
                         </span>
-                        {/* Custom Letterpress Gauge (Replaces circular progress bars) */}
-                        <div className="flex items-center gap-1" title={`Proficiency rating: ${skill.level}/5`}>
+                        {/* Smooth Pill Proficiency Dots */}
+                        <div className="flex items-center gap-1" title={`Proficiency: ${skill.level}/5`}>
                           {[1, 2, 3, 4, 5].map((tick) => (
                             <span
                               key={tick}
-                              className={`w-3 h-1.5 border border-[var(--ink)] transition-colors ${
+                              className={`w-3.5 h-1.5 rounded-full transition-colors ${
                                 tick <= skill.level
                                   ? 'bg-[var(--ink)]'
-                                  : 'bg-transparent opacity-20'
+                                  : 'bg-[var(--ink)]/15'
                               }`}
                             />
                           ))}
                         </div>
                       </div>
-
-                      <div className="flex items-center justify-between text-xs text-[var(--ink-light)] font-sans">
-                        <span className="italic font-editorial-body text-[0.88rem] text-[var(--ink-light)]">
-                          {skill.note}
-                        </span>
-                      </div>
+                      <p className="text-xs text-[var(--ink-light)] font-sans">
+                        {skill.note}
+                      </p>
                     </div>
                   ))}
                 </div>
               </div>
-
-              {/* Bottom ledger rule */}
-              <div className="pt-4 mt-4 border-t border-dashed border-[var(--ink-rule)] flex items-center justify-between text-[0.65rem] font-mono text-[var(--ink-faint)]">
-                <span>VERIFIED REPERTOIRE</span>
-                <span>STATUS: OPERATIONAL</span>
-              </div>
             </div>
           );
         })}
-      </div>
-
-      {/* Quote Banner: Antique Woodblock Print Style */}
-      <div className="mt-8 border-2 border-[var(--ink)] bg-[var(--bg-surface)] p-6 text-center relative shadow-[3px_3px_0_var(--ink)]">
-        <div className="max-w-2xl mx-auto space-y-2">
-          <p className="font-serif text-xl sm:text-2xl font-bold text-[var(--ink)] italic leading-snug">
-            &ldquo;Consistent effort compounds into extraordinary results.&rdquo;
-          </p>
-          <div className="flex items-center justify-center gap-3 text-xs font-poster tracking-[0.18em] uppercase text-[var(--vintage-orange)] font-semibold">
-            <span>&mdash; Karthik M.</span>
-            <span>&bull;</span>
-            <span className="text-[var(--ink-faint)]">Mysuru, MMXXVI</span>
-          </div>
-        </div>
       </div>
     </section>
   );

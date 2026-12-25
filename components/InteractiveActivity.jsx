@@ -2,14 +2,14 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { getAnswer } from '@/lib/qa';
-import { Terminal, Send, Search, Sparkles, HelpCircle, Activity } from 'lucide-react';
-import { playSwitchSound, playKeySound } from '@/lib/sound';
+import { Terminal, Send } from 'lucide-react';
+import { playSwitchSound } from '@/lib/sound';
 
 const CHIPS = [
-  { label: 'Research Paper', question: 'Tell me about your research paper', plate: 'ICIDTSM 2026' },
-  { label: 'Edge PRISM', question: 'What is the PRISM project?', plate: 'Raspberry Pi' },
-  { label: 'Technical Stack', question: 'What is your tech stack?', plate: 'Full Repertoire' },
-  { label: 'Apprenticeships', question: 'Are you open to internships?', plate: 'Open Status' },
+  { label: 'Research Paper', question: 'Tell me about your research paper', tag: 'ICIDTSM 2026' },
+  { label: 'PRISM Project', question: 'What is the PRISM project?', tag: 'Raspberry Pi' },
+  { label: 'Tech Stack', question: 'What is your tech stack?', tag: 'Skills' },
+  { label: 'Internships', question: 'Are you open to internships?', tag: 'Availability' },
 ];
 
 function level(count) {
@@ -29,7 +29,6 @@ export default function InteractiveActivity({ handle = 'leafyte' }) {
   const [ghError, setGhError] = useState(false);
   const inputRef = useRef(null);
 
-  /* ── Fetch real GitHub contribution data ── */
   useEffect(() => {
     fetch('/api/github-contributions')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -43,7 +42,6 @@ export default function InteractiveActivity({ handle = 'leafyte' }) {
       });
   }, []);
 
-  /* ── Derive weeks/months from real OR fallback data ── */
   const days = useMemo(() => {
     if (ghData?.days?.length) {
       const raw = ghData.days.slice(-364);
@@ -61,9 +59,10 @@ export default function InteractiveActivity({ handle = 'leafyte' }) {
 
   const total = ghData?.total ?? '—';
 
-  const weeks = useMemo(() =>
-    Array.from({ length: 52 }, (_, i) => days.slice(i * 7, i * 7 + 7)),
-  [days]);
+  const weeks = useMemo(
+    () => Array.from({ length: 52 }, (_, i) => days.slice(i * 7, i * 7 + 7)),
+    [days]
+  );
 
   const months = useMemo(() => {
     return weeks
@@ -76,7 +75,6 @@ export default function InteractiveActivity({ handle = 'leafyte' }) {
       .filter(Boolean);
   }, [weeks]);
 
-  // Focus with "/" key
   useEffect(() => {
     function handleKeyDown(e) {
       const tag = e.target.tagName;
@@ -106,136 +104,146 @@ export default function InteractiveActivity({ handle = 'leafyte' }) {
     handleAsk(inputValue);
   }
 
-  // Level cell background colors for vintage theme
   const getCellBg = (lvl) => {
     switch (lvl) {
-      case 1: return 'rgba(116, 118, 75, 0.45)'; // Muted olive tint
-      case 2: return 'rgba(40, 111, 112, 0.65)';  // Vintage teal medium
-      case 3: return 'var(--vintage-teal)';       // Deep vintage teal
-      case 4: return 'var(--vintage-indigo)';     // Rich indigo blue
-      default: return 'var(--bg-card-alt)';      // Parchment empty
+      case 1: return 'rgba(116, 118, 75, 0.45)';
+      case 2: return 'rgba(40, 111, 112, 0.65)';
+      case 3: return 'var(--vintage-teal)';
+      case 4: return 'var(--vintage-indigo)';
+      default: return 'var(--bg-card-alt)';
     }
   };
 
   return (
-    <section id="activity" className="content-section" aria-label="Field Ledger and Archival Inquiries">
+    <section id="activity" className="content-section" aria-label="GitHub Activity and Q&A">
       {/* Section Header */}
       <div className="editorial-section-header">
         <div>
           <span className="editorial-section-tag">
-            FOLIO VII &nbsp;·&nbsp; OBSERVATION LEDGER &amp; DESK
+            07 &nbsp;&middot;&nbsp; Code Activity &amp; Q&amp;A
           </span>
           <h2 className="editorial-section-title">
-            <span className="editorial-section-number">VII.</span>
-            <span>Field Ledger &amp; Archival Inquiries</span>
+            <span>GitHub Activity &amp; Ask Me</span>
           </h2>
           <p className="editorial-section-sub">
-            Continuous engineering cadence recorded from public repositories, alongside an archival inquiry desk.
+            Live GitHub contribution history and an interactive Q&amp;A bar to ask about my work.
           </p>
         </div>
       </div>
 
-      <div className="space-y-8">
-        {/* 1. CONTRIBUTION GRAPH CARD (Vintage Meteorological Observation Ledger) */}
-        <div className="journal-card corner-brackets p-6 sm:p-7 bg-[var(--bg-card)]">
-          {/* Ledger Title Bar */}
-          <div className="flex flex-wrap items-center justify-between pb-3 mb-5 border-b border-[var(--ink-rule)] gap-3">
+      <div className="space-y-7">
+        {/* 1. GitHub Contributions Card with Skeleton Loader */}
+        <div className="journal-card corner-brackets p-6 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between pb-3.5 mb-5 border-b border-[var(--ink-rule)] gap-3">
             <div className="flex items-center gap-3">
               <span className="plate-badge plate-badge-teal">
-                CODE BASE CADENCE
+                GitHub Activity
               </span>
-              <span className="font-mono text-sm text-[var(--ink)] font-bold">
-                {ghLoading ? '···' : ghError ? '—' : total.toLocaleString()} COMMITS RECORDED
-              </span>
+              {ghLoading ? (
+                <div className="skeleton-shimmer h-5 w-44 rounded-full" />
+              ) : (
+                <span className="font-mono text-sm text-[var(--ink)] font-bold">
+                  {ghError ? '—' : total.toLocaleString()} contributions in the last year
+                </span>
+              )}
             </div>
 
-            <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-faint)]">
-              <span>LEDGER: PAST 365 DAYS</span>
-              <span>&bull;</span>
-              <span>@{handle}</span>
+            <div className="font-mono text-xs text-[var(--ink-faint)]">
+              @{handle}
             </div>
           </div>
 
-          {/* Grid Scroll Wrapper */}
-          <div className="overflow-x-auto pb-2 scrollbar-thin">
-            <div className="min-w-[720px]">
-              {/* Months Row */}
-              <div className="relative h-5 mb-1.5 text-[0.68rem] font-mono uppercase tracking-wider text-[var(--ink-faint)]">
-                {months.map(({ i, label }) => (
-                  <span
-                    key={`${label}-${i}`}
-                    className="absolute"
-                    style={{ left: `${i * 13.5}px` }}
-                  >
-                    {label}
-                  </span>
+          {ghLoading ? (
+            /* Smooth Skeleton Loader while fetching GitHub data on slow connections */
+            <div className="space-y-3 py-2" aria-busy="true" aria-label="Loading GitHub contributions">
+              <div className="flex justify-between gap-2">
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <div key={i} className="skeleton-shimmer h-3.5 w-8 rounded-full" />
                 ))}
               </div>
+              <div className="skeleton-shimmer h-[92px] w-full rounded-2xl" />
+            </div>
+          ) : (
+            <div className="overflow-x-auto pb-2">
+              <div className="min-w-[720px]">
+                <div className="relative h-5 mb-1.5 text-[0.68rem] font-mono uppercase tracking-wider text-[var(--ink-faint)]">
+                  {months.map(({ i, label }) => (
+                    <span
+                      key={`${label}-${i}`}
+                      className="absolute"
+                      style={{ left: `${i * 13.5}px` }}
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
 
-              {/* 52 Weeks Grid */}
-              <div className="flex gap-[3px]" role="grid" aria-label="GitHub Contributions Heatmap">
-                {weeks.map((week, wIdx) => (
-                  <div key={wIdx} className="flex flex-col gap-[3px]">
-                    {week.map((day) => {
-                      const label = `${day.count} contributions on ${day.date.toLocaleDateString(
-                        'en-US',
-                        { month: 'short', day: 'numeric', year: 'numeric' }
-                      )}`;
-                      const lvl = level(day.count);
-                      return (
-                        <button
-                          key={day.date.toISOString()}
-                          type="button"
-                          aria-label={label}
-                          onMouseEnter={() => setActiveCell(label)}
-                          onFocus={() => setActiveCell(label)}
-                          onMouseLeave={() => setActiveCell(null)}
-                          onBlur={() => setActiveCell(null)}
-                          className="w-[10.5px] h-[10.5px] border border-[var(--ink-rule)] transition-transform hover:scale-125 hover:z-10 focus:outline-none"
-                          style={{ backgroundColor: getCellBg(lvl) }}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
+                <div className="flex gap-[3px]" role="grid" aria-label="GitHub Contributions Heatmap">
+                  {weeks.map((week, wIdx) => (
+                    <div key={wIdx} className="flex flex-col gap-[3px]">
+                      {week.map((day) => {
+                        const label = `${day.count} contributions on ${day.date.toLocaleDateString(
+                          'en-US',
+                          { month: 'short', day: 'numeric', year: 'numeric' }
+                        )}`;
+                        const lvl = level(day.count);
+                        return (
+                          <button
+                            key={day.date.toISOString()}
+                            type="button"
+                            aria-label={label}
+                            onMouseEnter={() => setActiveCell(label)}
+                            onFocus={() => setActiveCell(label)}
+                            onMouseLeave={() => setActiveCell(null)}
+                            onBlur={() => setActiveCell(null)}
+                            className="w-[10.5px] h-[10.5px] rounded-[3px] border border-[var(--glass-border)] transition-transform hover:scale-125 hover:z-10 focus:outline-none"
+                            style={{ backgroundColor: getCellBg(lvl) }}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
-          {/* Ledger Footer */}
           <div className="pt-4 mt-3 border-t border-[var(--ink-rule)] flex flex-wrap items-center justify-between text-xs text-[var(--ink-light)] gap-2">
-            <span className="font-editorial-body italic text-sm">
+            <span>
               {activeCell || (
-                ghLoading ? 'Transmitting telemetry from GitHub…' :
-                ghError   ? `Archival record unavailable · Visit @${handle}` :
-                            `Verified chronological telemetry · @${handle}`
+                ghLoading
+                  ? 'Fetching live GitHub activity...'
+                  : ghError
+                  ? `Live feed unavailable — visit github.com/${handle}`
+                  : `Hover any day to inspect commit count · @${handle}`
               )}
             </span>
 
-            {/* Vintage Legend */}
             <div className="flex items-center gap-1.5 font-mono text-[0.68rem]">
-              <span>DORMANT</span>
-              <span className="w-2.5 h-2.5 border border-[var(--ink-rule)]" style={{ backgroundColor: getCellBg(0) }} />
-              <span className="w-2.5 h-2.5 border border-[var(--ink-rule)]" style={{ backgroundColor: getCellBg(1) }} />
-              <span className="w-2.5 h-2.5 border border-[var(--ink-rule)]" style={{ backgroundColor: getCellBg(2) }} />
-              <span className="w-2.5 h-2.5 border border-[var(--ink-rule)]" style={{ backgroundColor: getCellBg(3) }} />
-              <span className="w-2.5 h-2.5 border border-[var(--ink-rule)]" style={{ backgroundColor: getCellBg(4) }} />
-              <span>ACTIVE</span>
+              <span>Less</span>
+              {[0, 1, 2, 3, 4].map((lvl) => (
+                <span
+                  key={lvl}
+                  className="w-3 h-3 rounded-[3px] border border-[var(--glass-border)]"
+                  style={{ backgroundColor: getCellBg(lvl) }}
+                />
+              ))}
+              <span>More</span>
             </div>
           </div>
         </div>
 
-        {/* 2. ASK THE PORTFOLIO CARD (Archival Inquiry Desk) */}
-        <div className="journal-card corner-brackets p-6 sm:p-7 bg-[var(--bg-surface)]">
-          <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--ink-rule)]">
+        {/* 2. Interactive Q&A Card */}
+        <div className="journal-card corner-brackets p-6 sm:p-7">
+          <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[var(--ink-rule)]">
             <div className="flex items-center gap-2">
               <Terminal size={16} className="text-[var(--vintage-orange)]" />
-              <span className="font-poster text-xs uppercase tracking-[0.16em] text-[var(--ink)] font-bold">
-                ARCHIVAL INQUIRY DESK
+              <span className="font-sans text-sm font-bold text-[var(--ink)]">
+                Ask About My Work
               </span>
             </div>
-            <span className="font-mono text-[0.65rem] text-[var(--ink-faint)]">
-              KEY COMMAND: [/] TO INQUIRE
+            <span className="font-mono text-xs text-[var(--ink-faint)]">
+              Press / to focus
             </span>
           </div>
 
@@ -245,58 +253,56 @@ export default function InteractiveActivity({ handle = 'leafyte' }) {
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Inquire of the archive regarding research, projects, or background..."
-              className="w-full bg-[var(--bg-card)] border-2 border-[var(--ink)] px-4 py-3 pr-16 text-sm sm:text-base font-serif text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:ring-1 focus:ring-[var(--vintage-teal)] shadow-[2px_2px_0_var(--ink)]"
+              placeholder="Ask about my projects, research paper, tech stack, or availability..."
+              className="w-full rounded-full bg-[var(--bg-card)]/90 border border-[var(--glass-border)] px-5 py-3 pr-24 text-sm sm:text-base font-sans text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:outline-none focus:ring-2 focus:ring-[var(--vintage-teal)] shadow-sm"
               aria-label="Ask about projects, research, or experience"
             />
             <button
               type="submit"
-              className="absolute right-2 top-2 bottom-2 px-3 border border-[var(--ink)] bg-[var(--vintage-teal)] text-white hover:bg-[var(--vintage-teal-light)] font-poster text-xs uppercase tracking-wider flex items-center gap-1 transition-colors"
-              aria-label="Submit inquiry"
+              className="absolute right-1.5 top-1.5 bottom-1.5 px-4 rounded-full bg-[var(--vintage-teal)] text-white hover:bg-[var(--vintage-teal-light)] font-sans text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              aria-label="Send question"
             >
-              <span>SEND</span>
-              <Send size={11} />
+              <span>Ask</span>
+              <Send size={12} />
             </button>
           </form>
 
-          {/* Quick Inquiry Chips */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-poster text-[0.68rem] uppercase tracking-wider text-[var(--ink-faint)] mr-1">
-              EXPEDITED INQUIRIES:
+            <span className="text-xs font-medium text-[var(--ink-faint)] mr-1">
+              Quick questions:
             </span>
             {CHIPS.map((chip, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleAsk(chip.question)}
-                className="font-mono text-xs px-2.5 py-1 border border-[var(--ink)] bg-[var(--bg-card)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-white transition-all shadow-[1px_1px_0_var(--ink)] flex items-center gap-1.5"
+                className="font-sans text-xs font-medium px-3 py-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--bg-card)]/85 text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg-surface)] transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <span>{chip.label}</span>
-                <span className="text-[0.6rem] text-[var(--vintage-orange)] font-bold">
-                  [{chip.plate}]
+                <span className="text-[0.65rem] text-[var(--vintage-orange)] font-mono font-bold">
+                  {chip.tag}
                 </span>
               </button>
             ))}
           </div>
 
-          {/* Answer Box styled as an Official Archival Dispatch */}
           {answer && (
-            <div className="mt-5 border-2 border-[var(--ink)] bg-[var(--bg-card)] p-4 sm:p-5 shadow-[3px_3px_0_var(--ink)] relative">
+            <div className="mt-5 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-surface)]/90 p-4 sm:p-5 shadow-md">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--ink-rule)]">
-                <span className="font-poster text-[0.72rem] tracking-[0.14em] uppercase text-[var(--vintage-teal)] font-bold">
-                  RECORDED ARCHIVAL DISPATCH
+                <span className="font-sans text-xs font-bold uppercase tracking-wider text-[var(--vintage-teal)]">
+                  Answer
                 </span>
                 <button
                   type="button"
                   onClick={() => setAnswer(null)}
-                  className="font-mono text-xs text-[var(--ink-faint)] hover:text-[var(--ink)]"
+                  className="font-mono text-xs text-[var(--ink-faint)] hover:text-[var(--ink)] cursor-pointer"
                 >
-                  [DISMISS ✕]
+                  Close &times;
                 </button>
               </div>
 
               <div className="font-serif font-bold text-sm text-[var(--ink)] mb-1">
-                INQUIRY: &ldquo;{answer.q}&rdquo;
+                Q: &ldquo;{answer.q}&rdquo;
               </div>
 
               <div className="text-sm sm:text-base text-[var(--ink-light)] font-sans leading-relaxed pt-1">

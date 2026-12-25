@@ -15,10 +15,10 @@ import {
 } from 'lucide-react';
 
 const DOCK_TABS = [
-  { id: 'hero', label: 'Prologue', icon: Compass, sections: ['hero', 'about'] },
-  { id: 'projects', label: 'Works', icon: FolderGit2, sections: ['projects'] },
-  { id: 'research', label: 'Treatise', icon: BookOpen, sections: ['research', 'skills', 'experience'] },
-  { id: 'activity', label: 'Ledger', icon: Terminal, sections: ['activity', 'blog', 'achievements'] },
+  { id: 'hero', label: 'Home', icon: Compass, sections: ['hero', 'about'] },
+  { id: 'projects', label: 'Projects', icon: FolderGit2, sections: ['projects'] },
+  { id: 'research', label: 'Research', icon: BookOpen, sections: ['research', 'skills', 'experience'] },
+  { id: 'activity', label: 'Activity', icon: Terminal, sections: ['activity', 'blog', 'achievements'] },
   { id: 'contact', label: 'Contact', icon: Mail, sections: ['contact'] },
 ];
 
@@ -139,9 +139,9 @@ export default function GlassFloatingDock() {
 
   return (
     <div
-      className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"
+      className="lg:hidden fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"
       role="region"
-      aria-label="Floating Liquid Glass Navigation Dock"
+      aria-label="Mobile Navigation Dock"
     >
       <div className="pointer-events-auto">
         <GlassGroup
@@ -233,8 +233,8 @@ export default function GlassFloatingDock() {
             <button
               type="button"
               onClick={handleQuickSearch}
-              aria-label="Search Archive (Shortcut: /)"
-              title="Search Archive (/)"
+              aria-label="Ask a question (Shortcut: /)"
+              title="Ask a question (/)"
               style={{
                 width: '100%',
                 height: '100%',
@@ -261,8 +261,8 @@ export default function GlassFloatingDock() {
             <button
               type="button"
               onClick={handleThemeToggle}
-              aria-label={isDark ? 'Switch to Daylight Folio' : 'Switch to Midnight Study'}
-              title={isDark ? 'Switch to Daylight Folio' : 'Switch to Midnight Study'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               style={{
                 width: '100%',
                 height: '100%',

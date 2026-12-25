@@ -1,37 +1,37 @@
 'use client';
 
-import { Newspaper, ArrowRight, Clock, Calendar, ExternalLink } from 'lucide-react';
+import { ArrowRight, Clock } from 'lucide-react';
 
 const POSTS = [
   {
-    plate: 'DISPATCH 01',
+    num: 'Article 01',
     title: 'My Resume and Portfolio Story: How I Stopped Having Two Documents That Said Different Things',
     description:
-      'How aligning my resume, GitHub, and portfolio into a unified narrative turned a scattered project list into a compelling engineering story.',
+      'How aligning my resume, GitHub, and portfolio into one consistent story turned a scattered project list into a clear engineering profile.',
     readTime: '5 min read',
-    date: 'OCTOBER 2026',
+    date: 'October 2026',
     url: 'https://leafyte.medium.com/my-resume-and-portfolio-story-how-i-stopped-having-two-documents-that-said-different-things-6da5bee7f034',
-    badge: 'ENGINEERING NARRATIVE',
+    badge: 'Career & Writing',
   },
   {
-    plate: 'DISPATCH 02',
+    num: 'Article 02',
     title: 'Stop Typing Vague Prompts: How Students Can Get Better at Vibe Coding',
     description:
-      'Moving past slot-machine prompting — practical lessons on crafting detailed design prompts, idea validation, and building real products with AI.',
+      'Practical lessons on writing clear design prompts, validating ideas early, and shipping real software with AI tools.',
     readTime: '6 min read',
-    date: 'OCTOBER 2026',
+    date: 'October 2026',
     url: 'https://leafyte.medium.com/stop-typing-vague-prompts-how-students-can-get-better-at-vibe-coding-62785a9040dc',
-    badge: 'APPLIED AI PRACTICE',
+    badge: 'Applied AI',
   },
   {
-    plate: 'DISPATCH 03',
+    num: 'Article 03',
     title: 'How We Went From “I Think RL Is Cool” to a Research Paper (And How You Can Too)',
     description:
-      'The honest, step-by-step journey of how undergrads with zero prior research background built an RL NPC framework and published an IEEE paper.',
+      'Step-by-step story of how undergrads with no prior research experience built an RL NPC framework and published an IEEE paper.',
     readTime: '5 min read',
-    date: 'OCTOBER 2026',
+    date: 'October 2026',
     url: 'https://leafyte.medium.com/how-we-went-from-i-think-rl-is-cool-to-a-research-paper-and-how-you-can-too-dba9a7823422',
-    badge: 'RESEARCH BLUEPRINT',
+    badge: 'Research Guide',
   },
 ];
 
@@ -42,14 +42,13 @@ export default function Blog() {
       <div className="editorial-section-header">
         <div>
           <span className="editorial-section-tag">
-            FOLIO VIII &nbsp;·&nbsp; ESSAYS, COMMENTARY &amp; DISPATCHES
+            08 &nbsp;&middot;&nbsp; Writing
           </span>
           <h2 className="editorial-section-title">
-            <span className="editorial-section-number">VIII.</span>
-            <span>Dispatches &amp; Essays</span>
+            <span>Blog &amp; Articles</span>
           </h2>
           <p className="editorial-section-sub">
-            Published essays exploring software philosophy, generative craftsmanship, and undergraduate research methodologies.
+            Essays on software engineering, practical AI workflows, and undergraduate research.
           </p>
         </div>
 
@@ -59,12 +58,12 @@ export default function Blog() {
           rel="noopener noreferrer"
           className="editorial-header-link"
         >
-          <span>Examine All on Medium</span>
+          <span>Read All on Medium</span>
           <ArrowRight size={14} />
         </a>
       </div>
 
-      {/* Editorial Broadsheet Grid */}
+      {/* Articles Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {POSTS.map((post, idx) => (
           <a
@@ -72,21 +71,20 @@ export default function Blog() {
             href={post.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="journal-card corner-brackets p-6 bg-[var(--bg-card)] flex flex-col justify-between group no-underline text-[var(--ink)]"
+            className="journal-card corner-brackets p-6 flex flex-col justify-between group no-underline text-[var(--ink)]"
           >
             <div>
-              {/* Header Meta */}
               <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--ink-rule)] text-xs">
-                <span className="font-mono text-[0.68rem] uppercase tracking-wider text-[var(--vintage-teal)] font-bold">
-                  {post.plate}
+                <span className="font-mono text-xs text-[var(--vintage-teal)] font-bold">
+                  {post.num}
                 </span>
-                <span className="flex items-center gap-1 font-mono text-[0.65rem] text-[var(--ink-faint)]">
-                  <Clock size={11} /> {post.readTime}
+                <span className="flex items-center gap-1 font-mono text-xs text-[var(--ink-faint)]">
+                  <Clock size={12} /> {post.readTime}
                 </span>
               </div>
 
-              <div className="mb-2">
-                <span className="plate-badge plate-badge-orange text-[0.65rem] mb-2 inline-block">
+              <div className="mb-2.5">
+                <span className="plate-badge plate-badge-orange text-[0.65rem] mb-2.5 inline-block">
                   {post.badge}
                 </span>
                 <h3 className="font-serif text-lg font-bold group-hover:text-[var(--vintage-teal)] transition-colors leading-snug">
@@ -94,19 +92,18 @@ export default function Blog() {
                 </h3>
               </div>
 
-              <p className="text-xs sm:text-sm text-[var(--ink-light)] leading-relaxed font-sans line-clamp-3">
+              <p className="text-sm text-[var(--ink-light)] leading-relaxed font-sans line-clamp-3">
                 {post.description}
               </p>
             </div>
 
-            {/* Card Footer Link */}
-            <div className="pt-4 mt-4 border-t border-[var(--ink-rule)] flex items-center justify-between text-xs font-poster tracking-wider uppercase text-[var(--vintage-teal)] font-semibold">
-              <span className="font-mono text-[0.68rem] text-[var(--ink-faint)]">
+            <div className="pt-4 mt-4 border-t border-[var(--ink-rule)] flex items-center justify-between text-xs font-sans font-semibold text-[var(--vintage-teal)]">
+              <span className="font-mono text-xs text-[var(--ink-faint)] font-normal">
                 {post.date}
               </span>
               <span className="flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                <span>Read Dispatch</span>
-                <ArrowRight size={12} />
+                <span>Read Article</span>
+                <ArrowRight size={13} />
               </span>
             </div>
           </a>

@@ -1,6 +1,7 @@
 'use client';
 
-import { Briefcase, GraduationCap, ArrowRight, Calendar, MapPin, Award } from 'lucide-react';
+import { Briefcase, GraduationCap } from 'lucide-react';
+import SkeletonImage from '@/components/SkeletonImage';
 
 export default function ExperienceEducation() {
   return (
@@ -9,44 +10,41 @@ export default function ExperienceEducation() {
       <div className="editorial-section-header">
         <div>
           <span className="editorial-section-tag">
-            FOLIO VI &nbsp;·&nbsp; CHRONOLOGY OF APPRENTICESHIP &amp; ACADEMIA
+            06 &nbsp;&middot;&nbsp; Background &amp; Credentials
           </span>
           <h2 className="editorial-section-title">
-            <span className="editorial-section-number">VI.</span>
             <span>Experience &amp; Education</span>
           </h2>
           <p className="editorial-section-sub">
-            Formal engineering apprenticeships, institutional studies, and academic milestones.
+            Applied research work and Computer Science degree progress.
           </p>
         </div>
       </div>
 
-      {/* Two-Column Journal Spread Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-        
-        {/* Left Column: Applied Research Experience */}
-        <div className="journal-card corner-brackets p-6 sm:p-7 bg-[var(--bg-card)] flex flex-col justify-between">
+      {/* Two-Column Smooth Cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-stretch">
+        {/* Left Column: Research Experience */}
+        <div className="journal-card corner-brackets p-6 sm:p-7 flex flex-col justify-between">
           <div>
-            {/* Column Top Header */}
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--ink-rule)]">
+            <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-[var(--ink-rule)] gap-2">
               <div className="flex items-center gap-2">
                 <Briefcase size={16} className="text-[var(--vintage-teal)]" />
-                <span className="font-poster text-xs uppercase tracking-[0.15em] font-bold text-[var(--ink)]">
-                  RESEARCH PRACTICE
+                <span className="font-sans text-xs uppercase tracking-wider font-bold text-[var(--ink)]">
+                  Research Experience
                 </span>
               </div>
               <span className="plate-badge plate-badge-teal">
-                JAN 2026 &mdash; PRESENT
+                Jan 2026 &mdash; Present
               </span>
             </div>
 
-            {/* Institution / Role Header */}
             <div className="flex items-start gap-4 mb-4">
-              <div className="w-12 h-12 border border-[var(--ink)] bg-[var(--bg-card-alt)] p-1 flex-shrink-0 shadow-[2px_2px_0_var(--ink)]">
-                <img
-                  src="/images/vvce_logo.png"
-                  alt="VVCE Institution Seal"
-                  className="w-full h-full object-contain filter contrast-[1.05]"
+              <div className="w-12 h-12 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-card-alt)] p-1.5 flex-shrink-0 shadow-sm">
+                <SkeletonImage
+                  src="/images/vvce_logo.webp"
+                  alt="VVCE Logo"
+                  wrapperClassName="w-full h-full rounded-xl"
+                  className="w-full h-full object-contain"
                 />
               </div>
 
@@ -54,44 +52,42 @@ export default function ExperienceEducation() {
                 <h3 className="font-serif text-xl font-bold text-[var(--ink)]">
                   Research Intern (College Project)
                 </h3>
-                <p className="font-editorial-body text-sm italic text-[var(--vintage-teal)] font-semibold">
-                  Vidyavardhaka College of Engineering &bull; Mysuru
+                <p className="text-sm text-[var(--vintage-teal)] font-medium">
+                  Vidyavardhaka College of Engineering &middot; Mysuru
                 </p>
               </div>
             </div>
 
-            {/* Field Notes Bullet List */}
-            <ul className="space-y-2.5 text-xs sm:text-sm text-[var(--ink-light)] font-sans">
+            <ul className="space-y-2.5 text-sm text-[var(--ink-light)] font-sans">
               <li className="flex items-start gap-2">
                 <span className="text-[var(--vintage-teal)] font-bold mt-0.5">&bull;</span>
                 <span>
-                  Engineered <strong>PRISM</strong>, a fully offline conversational intelligence system deployed on low-power ARM architecture (Raspberry Pi 4B).
+                  Built <strong>PRISM</strong>, a fully offline conversational AI assistant deployed on low-power ARM hardware (Raspberry Pi 4B).
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-[var(--vintage-teal)] font-bold mt-0.5">&bull;</span>
                 <span>
-                  Designed a hybrid retrieval and contextual reasoning pipeline utilizing quantized TinyLlama 1.1B paired with localized SQLite vector buffers.
+                  Designed a hybrid retrieval and reasoning pipeline using quantized TinyLlama 1.1B with local SQLite vector storage.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-[var(--vintage-teal)] font-bold mt-0.5">&bull;</span>
                 <span>
-                  Demonstrated <strong>0.884 multi-turn contextual accuracy</strong> (a 22.6% increase over default baselines) with zero external network dependencies.
+                  Achieved <strong>0.884 multi-turn accuracy</strong> (+22.6% over baseline) with zero internet dependency.
                 </span>
               </li>
             </ul>
 
-            {/* Technologies Catalog */}
-            <div className="mt-4 pt-3 border-t border-[var(--ink-rule)]">
-              <span className="font-poster text-[0.65rem] tracking-[0.14em] uppercase text-[var(--ink-faint)] block mb-1.5">
-                TOOLING &amp; RUNTIMES:
+            <div className="mt-5 pt-3.5 border-t border-[var(--ink-rule)]">
+              <span className="font-poster text-[0.68rem] tracking-[0.12em] uppercase text-[var(--ink-faint)] block mb-2">
+                Tech Used
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {['Python', 'Ollama', 'TinyLlama', 'SQLite', 'Raspberry Pi 4B', 'Linux'].map((t, i) => (
                   <span
                     key={i}
-                    className="font-mono text-[0.68rem] px-2 py-0.5 border border-[var(--ink-rule)] bg-[var(--bg-surface)] text-[var(--ink)]"
+                    className="font-mono text-xs px-2.5 py-0.5 rounded-full border border-[var(--glass-border)] bg-[var(--bg-surface)]/80 text-[var(--ink)]"
                   >
                     {t}
                   </span>
@@ -100,35 +96,34 @@ export default function ExperienceEducation() {
             </div>
           </div>
 
-          <div className="mt-5 pt-3 border-t border-dashed border-[var(--ink-rule)] flex items-center justify-between text-[0.65rem] font-mono text-[var(--ink-faint)]">
-            <span>REGISTERED FOLIO: EXP-01</span>
-            <span>PEER-REVIEWED CONTRIBUTION</span>
+          <div className="mt-5 pt-3 border-t border-[var(--ink-rule)] flex items-center justify-between text-xs text-[var(--ink-faint)]">
+            <span>Peer-Reviewed Work</span>
+            <span>ICIDTSM 2026</span>
           </div>
         </div>
 
-        {/* Right Column: Formal Academic Studies */}
-        <div className="journal-card corner-brackets p-6 sm:p-7 bg-[var(--bg-card)] flex flex-col justify-between">
+        {/* Right Column: Education */}
+        <div className="journal-card corner-brackets p-6 sm:p-7 flex flex-col justify-between">
           <div>
-            {/* Column Top Header */}
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--ink-rule)]">
+            <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-[var(--ink-rule)] gap-2">
               <div className="flex items-center gap-2">
                 <GraduationCap size={16} className="text-[var(--vintage-orange)]" />
-                <span className="font-poster text-xs uppercase tracking-[0.15em] font-bold text-[var(--ink)]">
-                  FORMAL ACADEMIA
+                <span className="font-sans text-xs uppercase tracking-wider font-bold text-[var(--ink)]">
+                  Education
                 </span>
               </div>
               <span className="plate-badge plate-badge-orange">
-                SEP 2024 &mdash; OCT 2028
+                Sep 2024 &mdash; Oct 2028
               </span>
             </div>
 
-            {/* College & Degree Header */}
-            <div className="flex items-start gap-4 mb-4">
-              <div className="w-12 h-12 border border-[var(--ink)] bg-[var(--bg-card-alt)] p-1 flex-shrink-0 shadow-[2px_2px_0_var(--ink)]">
-                <img
-                  src="/images/vvce_logo.png"
-                  alt="VVCE College Crest"
-                  className="w-full h-full object-contain filter contrast-[1.05]"
+            <div className="flex items-start gap-4 mb-5">
+              <div className="w-12 h-12 rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-card-alt)] p-1.5 flex-shrink-0 shadow-sm">
+                <SkeletonImage
+                  src="/images/vvce_logo.webp"
+                  alt="VVCE Logo"
+                  wrapperClassName="w-full h-full rounded-xl"
+                  className="w-full h-full object-contain"
                 />
               </div>
 
@@ -136,45 +131,43 @@ export default function ExperienceEducation() {
                 <h3 className="font-serif text-xl font-bold text-[var(--ink)]">
                   Vidyavardhaka College of Engineering
                 </h3>
-                <p className="font-editorial-body text-sm italic text-[var(--vintage-orange)] font-semibold">
-                  B.E. in Computer Science and Engineering &bull; Mysuru
+                <p className="text-sm text-[var(--vintage-orange)] font-medium">
+                  B.E. in Computer Science &amp; Engineering &middot; Mysuru
                 </p>
               </div>
             </div>
 
-            {/* Academic Standings & Highlights */}
-            <div className="space-y-3 text-xs sm:text-sm text-[var(--ink-light)] font-sans">
-              <div className="border border-[var(--ink-rule)] bg-[var(--bg-surface)] p-3">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-poster text-[0.68rem] uppercase tracking-wider text-[var(--ink-faint)]">
-                    CUMULATIVE GRADE POINT AVERAGE
+            <div className="space-y-4 text-sm text-[var(--ink-light)] font-sans">
+              <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-surface)]/80 p-3.5">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="font-sans text-xs font-semibold uppercase tracking-wider text-[var(--ink-faint)]">
+                    Current CGPA
                   </span>
                   <span className="font-mono text-sm font-bold text-[var(--ink)]">
                     8.51 / 10.0
                   </span>
                 </div>
-                <div className="w-full h-1.5 bg-[var(--bg-card-alt)] border border-[var(--ink-rule)]">
-                  <div className="h-full bg-[var(--vintage-orange)] w-[85.1%]" />
+                <div className="w-full h-2 rounded-full bg-[var(--bg-card-alt)] overflow-hidden">
+                  <div className="h-full rounded-full bg-[var(--vintage-orange)] w-[85.1%]" />
                 </div>
               </div>
 
               <div>
-                <span className="font-poster text-[0.68rem] uppercase tracking-wider text-[var(--ink-faint)] block mb-1.5">
-                  CORE CURRICULUM DISCIPLINE:
+                <span className="font-poster text-[0.7rem] uppercase tracking-wider text-[var(--ink-faint)] block mb-1.5">
+                  Core Coursework
                 </span>
-                <p className="text-xs leading-relaxed text-[var(--ink-light)] font-mono">
-                  Data Structures &amp; Algorithms (DSA) &bull; Database Management Systems (DBMS) &bull; Operating Systems &bull; Computer Networks &bull; Software Engineering &bull; Artificial Intelligence &amp; Machine Learning &bull; Applied Cryptography
+                <p className="text-xs sm:text-sm leading-relaxed text-[var(--ink-light)]">
+                  Data Structures &amp; Algorithms &middot; Database Management Systems &middot; Operating Systems &middot; Computer Networks &middot; Software Engineering &middot; Artificial Intelligence &amp; Machine Learning &middot; Cryptography
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="mt-5 pt-3 border-t border-dashed border-[var(--ink-rule)] flex items-center justify-between text-[0.65rem] font-mono text-[var(--ink-faint)]">
-            <span>AFFILIATED TO VTU, BELAGAVI</span>
-            <span>CURRENT CADENCE: 5TH SEMESTER</span>
+          <div className="mt-5 pt-3 border-t border-[var(--ink-rule)] flex items-center justify-between text-xs text-[var(--ink-faint)]">
+            <span>Affiliated to VTU, Belagavi</span>
+            <span>5th Semester</span>
           </div>
         </div>
-
       </div>
     </section>
   );

@@ -11,9 +11,9 @@ export const viewport = {
 };
 
 export const metadata = {
-  title: 'Karthik M — Vintage Illustrated Editorial Portfolio & Research Folio',
+  title: 'Karthik M — Portfolio | Computer Science, Edge AI & Systems',
   description:
-    'An illustrated engineering folio and research journal of Karthik M. Exploring offline AI architectures, resource-constrained edge computing, and disciplined software craftsmanship.',
+    'Portfolio of Karthik M, Computer Science Engineer building offline Edge AI architectures, ML pipelines, and reliable backend software.',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -39,26 +39,26 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <a className="skip-link" href="#hero">
-          Skip to primary folio content
+          Skip to main content
         </a>
 
-        {/* Living Interactive ASCII / Halftone Classical Background Canvas */}
+        {/* Vivid Mosaic Interactive Background Canvas */}
         <AsciiCanvasBackground />
 
-        {/* Vintage 1930s Printmaker's Gatefold Loading Ceremony */}
+        {/* Fast Plain-English Preloader */}
         <VintagePreloader />
 
         <div className="portfolio-app-shell">
-          {/* Desktop editorial spine sidebar */}
+          {/* Desktop Sidebar Navigation */}
           <SidebarClient />
 
-          {/* Main Editorial Folio Content Column */}
+          {/* Main Content Column */}
           <main className="portfolio-main-content">
             {children}
           </main>
         </div>
 
-        {/* Floating Liquid Glass Navigation Dock */}
+        {/* Mobile Floating Liquid Glass Dock */}
         <GlassFloatingDock />
       </body>
     </html>

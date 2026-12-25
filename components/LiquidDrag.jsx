@@ -625,6 +625,7 @@ const LiquidDrag = forwardRef(function LiquidDrag(
       />
       {fallback && (
         <div className="liquid-drag__fallback" aria-hidden="true">
+          <div className="skeleton-shimmer absolute inset-0 opacity-45" />
           <span
             style={{
               fontFamily,

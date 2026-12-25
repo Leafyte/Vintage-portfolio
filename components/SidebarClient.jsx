@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import ThemeControls from '@/components/ThemeSoundControls';
 import { playSwitchSound } from '@/lib/sound';
 import { SCENES, STYLES, getAsciiConfig, updateAsciiConfig, subscribeAsciiConfig } from '@/lib/asciiState';
-import { getStampState, updateStampState, subscribeStampState, STAMP_TYPES } from '@/lib/stampState';
 import {
   Compass, User, FolderGit2, BookOpen, GraduationCap,
   Wrench, Terminal, Newspaper, Award, Mail,
@@ -28,7 +27,6 @@ export default function SidebarClient() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [asciiConfig, setAsciiConfig] = useState(getAsciiConfig);
-  const [stampData, setStampData] = useState(getStampState);
 
   // Restore saved collapse state from localStorage
   useEffect(() => {
@@ -45,15 +43,6 @@ export default function SidebarClient() {
     setAsciiConfig(getAsciiConfig());
     const unsub = subscribeAsciiConfig((newConfig) => {
       setAsciiConfig({ ...newConfig });
-    });
-    return unsub;
-  }, []);
-
-  // Subscribe to Stamp state changes
-  useEffect(() => {
-    setStampData(getStampState());
-    const unsub = subscribeStampState((next) => {
-      setStampData({ ...next });
     });
     return unsub;
   }, []);
@@ -229,10 +218,10 @@ export default function SidebarClient() {
           })}
         </nav>
 
-        {/* Tactile Sidebar Controls: ASCII Canvas & Folio Stamper */}
+        {/* Tactile Sidebar Controls: ASCII Canvas */}
         {!isCollapsed ? (
           <div className="mt-3 pt-2.5 border-t border-[var(--ink-rule)] space-y-3">
-            {/* 1. ASCII Canvas Background Controller */}
+            {/* ASCII Canvas Background Controller */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-poster text-[0.65rem] tracking-[0.16em] uppercase text-[var(--vintage-teal)] font-bold flex items-center gap-1">
@@ -318,69 +307,6 @@ export default function SidebarClient() {
                 ))}
               </div>
             </div>
-
-            {/* 2. Folio Wax Seal & Stamper Tool (Moved to Sidebar) */}
-            <div className="pt-2 border-t border-[var(--ink-rule)] space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="font-poster text-[0.65rem] tracking-[0.16em] uppercase text-[var(--vintage-terracotta)] font-bold flex items-center gap-1">
-                  <span>🏮</span>
-                  <span>FOLIO STAMPER</span>
-                </span>
-                {stampData.stamps.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSwitchSound();
-                      updateStampState({ stamps: [] });
-                    }}
-                    className="text-[0.55rem] font-mono text-[var(--ink-faint)] hover:text-red-600 underline"
-                    title="Clear all stamps from folio"
-                  >
-                    Clear ({stampData.stamps.length})
-                  </button>
-                )}
-              </div>
-
-              {/* Main Stamp Mode Toggle Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  playSwitchSound();
-                  updateStampState({ isStampMode: !stampData.isStampMode });
-                }}
-                className={`w-full py-1 px-2 border text-[0.62rem] font-poster uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-[1px_1px_0_var(--ink)] ${
-                  stampData.isStampMode
-                    ? 'border-[var(--ink)] bg-[var(--vintage-terracotta)] text-white font-bold'
-                    : 'border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink)] hover:border-[var(--ink)]'
-                }`}
-                title={stampData.isStampMode ? 'Stamping active: Click anywhere on folio to place seal' : 'Activate Folio Stamper'}
-              >
-                <span>{stampData.isStampMode ? '● STAMPING ACTIVE' : '○ ACTIVATE STAMP'}</span>
-              </button>
-
-              {/* Seal Selection Chips */}
-              <div className="grid grid-cols-3 gap-1">
-                {STAMP_TYPES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      playSwitchSound();
-                      updateStampState({ selectedStamp: t, isStampMode: true });
-                    }}
-                    className={`py-0.5 px-1 border text-center text-[0.55rem] font-mono uppercase tracking-wider transition-all truncate ${
-                      stampData.selectedStamp.id === t.id
-                        ? 'border-[var(--ink)] bg-[var(--bg-surface)] text-[var(--ink)] font-bold shadow-[1px_1px_0_var(--ink)]'
-                        : 'border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-faint)] hover:text-[var(--ink)]'
-                    }`}
-                    style={{ color: stampData.selectedStamp.id === t.id ? t.color : undefined }}
-                    title={t.text}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         ) : (
           /* Collapsed Mini Controls Stack */
@@ -397,23 +323,6 @@ export default function SidebarClient() {
               title={`Canvas: ${asciiConfig.scene} (Click to cycle)`}
             >
               {SCENES.find((s) => s.id === asciiConfig.scene)?.icon || '🏛'}
-            </button>
-
-            {/* Stamper Toggle */}
-            <button
-              type="button"
-              onClick={() => {
-                playSwitchSound();
-                updateStampState({ isStampMode: !stampData.isStampMode });
-              }}
-              className={`w-8 h-8 mx-auto border flex items-center justify-center text-xs shadow-[1px_1px_0_var(--ink)] rounded-sm transition-all cursor-pointer ${
-                stampData.isStampMode
-                  ? 'bg-[var(--vintage-terracotta)] text-white border-[var(--ink)]'
-                  : 'bg-[var(--bg-card)] text-[var(--ink)] border-[var(--ink-rule)] hover:border-[var(--ink)]'
-              }`}
-              title={stampData.isStampMode ? 'Stamping Active (Click folio to seal)' : 'Activate Folio Stamper'}
-            >
-              🏮
             </button>
           </div>
         )}

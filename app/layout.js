@@ -1,8 +1,8 @@
 import './globals.css';
 import SidebarClient from '@/components/SidebarClient';
-import MobileNav from '@/components/MobileNav';
+import GlassFloatingDock from '@/components/GlassFloatingDock';
 import AsciiCanvasBackground from '@/components/AsciiCanvasBackground';
-import InteractiveStamper from '@/components/InteractiveStamper';
+import VintagePreloader from '@/components/VintagePreloader';
 
 export const viewport = {
   width: 'device-width',
@@ -30,6 +30,12 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Anti-FOUC synchronous preloader check: prevents flash on returning visits */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var s=sessionStorage.getItem('folio-preloader-seen');var r=window.location.search.indexOf('intro=1')!==-1||window.location.search.indexOf('replay=1')!==-1;if(s&&!r){document.documentElement.classList.add('preloader-skipped');}}catch(e){}`,
+          }}
+        />
       </head>
       <body>
         <a className="skip-link" href="#hero">
@@ -39,8 +45,8 @@ export default function RootLayout({ children }) {
         {/* Living Interactive ASCII / Halftone Classical Background Canvas */}
         <AsciiCanvasBackground />
 
-        {/* Interactive Archival Seal & Ink Stamper Tool */}
-        <InteractiveStamper />
+        {/* Vintage 1930s Printmaker's Gatefold Loading Ceremony */}
+        <VintagePreloader />
 
         <div className="portfolio-app-shell">
           {/* Desktop editorial spine sidebar */}
@@ -52,8 +58,8 @@ export default function RootLayout({ children }) {
           </main>
         </div>
 
-        {/* Mobile bottom pocket ledger nav */}
-        <MobileNav />
+        {/* Floating Liquid Glass Navigation Dock */}
+        <GlassFloatingDock />
       </body>
     </html>
   );

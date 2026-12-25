@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Moon, Sun, Volume2, VolumeX } from 'lucide-react';
+import { Moon, Sun, Volume2, VolumeX, RotateCcw } from 'lucide-react';
 import { playSwitchSound, isSoundEnabled, setSoundEnabled } from '@/lib/sound';
 
 export default function ThemeControls({ compact = false }) {
@@ -16,6 +16,15 @@ export default function ThemeControls({ compact = false }) {
     setIsDark(dark);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     setSoundOn(isSoundEnabled());
+
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.dataset.theme === 'dark');
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
   }, []);
 
   function toggleTheme() {
@@ -79,6 +88,22 @@ export default function ThemeControls({ compact = false }) {
         title={soundOn ? 'Tactile Sound: Enabled' : 'Tactile Sound: Muted'}
       >
         {soundOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
+      </button>
+
+      {/* Replay Folio Prologue Intro */}
+      <button
+        type="button"
+        onClick={() => {
+          playSwitchSound();
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('replay-folio-intro'));
+          }
+        }}
+        className={`${compact ? 'w-8 h-8 p-0' : 'p-1.5'} flex items-center justify-center border border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-light)] hover:text-[var(--vintage-orange)] hover:border-[var(--ink)] rounded-sm transition-all shadow-[1px_1px_0_var(--ink)]`}
+        aria-label="Replay Folio Opening Ceremony"
+        title="Replay Folio Opening Ceremony"
+      >
+        <RotateCcw size={12} />
       </button>
     </div>
   );

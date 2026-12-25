@@ -4,6 +4,30 @@ import { useState } from 'react';
 import { FolderGit2, ArrowRight, ExternalLink, Cpu, ShieldCheck, TrendingUp, Layers, Terminal, FileCode, Check } from 'lucide-react';
 import { GithubIcon } from '@/components/Icons';
 import { playSwitchSound } from '@/lib/sound';
+import GlassSurface, { GlassLens } from '@/components/GlassSurface';
+
+const VIEW_MODES = [
+  { id: 'folio', label: 'Folio' },
+  { id: 'blueprint', label: 'Blueprint' },
+  { id: 'ascii', label: 'ASCII' },
+];
+
+const PROJECT_GLASS = {
+  tint: 'auto',
+  tintOpacity: 0.7,
+  frost: 10,
+  refraction: 1,
+  depth: 20,
+  zoom: 1,
+  dispersion: 0,
+  shine: 1,
+  lightAngle: 0,
+  shadow: 0.5,
+  saturation: 1,
+  brightness: 1,
+  elasticity: 1,
+  followPointer: false,
+};
 
 const PROJECTS = [
   {
@@ -208,42 +232,50 @@ export default function Projects() {
                   </span>
                 </div>
 
-                {/* Tactile Mode Switcher */}
-                <div className="flex items-center border border-[var(--ink)] bg-[var(--bg-surface)] p-0.5 shadow-[1px_1px_0_var(--ink)]">
-                  <button
-                    type="button"
-                    onClick={() => setProjectView(project.id, 'folio')}
-                    className={`px-2.5 py-1 text-[0.68rem] font-poster uppercase tracking-wider transition-colors ${
-                      currentMode === 'folio'
-                        ? 'bg-[var(--ink)] text-[var(--bg-surface)] font-bold'
-                        : 'text-[var(--ink-light)] hover:text-[var(--ink)]'
-                    }`}
+                {/* Tactile Liquid Glass Mode Switcher with Draggable GlassLens */}
+                <GlassSurface
+                  width={276}
+                  height={44}
+                  borderRadius={22}
+                  {...PROJECT_GLASS}
+                >
+                  <nav
+                    aria-label={`${project.title} view mode`}
+                    style={{
+                      display: 'flex',
+                      width: '100%',
+                      height: 36,
+                      padding: '0 4px',
+                    }}
                   >
-                    📜 Folio
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setProjectView(project.id, 'blueprint')}
-                    className={`px-2.5 py-1 text-[0.68rem] font-poster uppercase tracking-wider transition-colors ${
-                      currentMode === 'blueprint'
-                        ? 'bg-[var(--ink)] text-[var(--bg-surface)] font-bold'
-                        : 'text-[var(--ink-light)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    📐 Blueprint
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setProjectView(project.id, 'ascii')}
-                    className={`px-2.5 py-1 text-[0.68rem] font-poster uppercase tracking-wider transition-colors ${
-                      currentMode === 'ascii'
-                        ? 'bg-[var(--ink)] text-[var(--bg-surface)] font-bold'
-                        : 'text-[var(--ink-light)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    ⌨ ASCII
-                  </button>
-                </div>
+                    {VIEW_MODES.map((mode, modeIdx) => (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => setProjectView(project.id, mode.id)}
+                        className="font-poster uppercase tracking-[0.12em]"
+                        style={{
+                          flex: 1,
+                          background: 'none',
+                          border: 0,
+                          color: 'inherit',
+                          fontSize: '0.7rem',
+                          fontWeight: currentMode === mode.id ? 700 : 500,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
+                  </nav>
+                  <GlassLens
+                    value={Math.max(0, VIEW_MODES.findIndex((m) => m.id === currentMode))}
+                    onChange={(i) => {
+                      const next = VIEW_MODES[i];
+                      if (next) setProjectView(project.id, next.id);
+                    }}
+                  />
+                </GlassSurface>
               </div>
 
               {/* Dynamic View Mode Content */}

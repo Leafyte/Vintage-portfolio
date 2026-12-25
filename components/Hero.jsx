@@ -3,6 +3,24 @@
 import Image from 'next/image';
 import { Download, ArrowRight, Compass, Sparkles, ScrollText, Mail } from 'lucide-react';
 import { playSwitchSound, playStampSound } from '@/lib/sound';
+import GlassSurface, { GlassGroup } from '@/components/GlassSurface';
+
+const HERO_GLASS = {
+  tint: 'auto',
+  tintOpacity: 0.7,
+  frost: 10,
+  refraction: 1,
+  depth: 20,
+  zoom: 1,
+  dispersion: 0,
+  shine: 1,
+  lightAngle: 0,
+  shadow: 0.5,
+  saturation: 1,
+  brightness: 1,
+  elasticity: 1,
+  followPointer: false,
+};
 
 export default function Hero() {
   return (
@@ -58,36 +76,63 @@ export default function Hero() {
             and National Finalist in the <strong>Smart India Hackathon</strong>.
           </p>
 
-          {/* Action Row */}
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <a
-              href="/resume.pdf"
-              download="Karthik_Resume.pdf"
-              onClick={playSwitchSound}
-              className="vintage-btn vintage-btn-primary"
-              id="hero-download-resume"
+          {/* Action Row — Liquid Glass Action Group */}
+          <div className="pt-2">
+            <GlassGroup
+              merge={16}
+              refraction={HERO_GLASS.refraction}
+              depth={HERO_GLASS.depth}
+              zoom={HERO_GLASS.zoom}
+              dispersion={HERO_GLASS.dispersion}
+              frost={HERO_GLASS.frost}
+              saturation={HERO_GLASS.saturation}
+              brightness={HERO_GLASS.brightness}
+              shine={HERO_GLASS.shine}
+              lightAngle={HERO_GLASS.lightAngle}
+              shadow={HERO_GLASS.shadow}
+              followPointer={HERO_GLASS.followPointer}
+              style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}
             >
-              <Download size={15} />
-              <span>Download Resume</span>
-            </a>
-            <a
-              href="#projects"
-              onClick={playSwitchSound}
-              className="vintage-btn"
-              id="hero-view-works"
-            >
-              <span>Examine Works</span>
-              <ArrowRight size={14} />
-            </a>
-            <a
-              href="#contact"
-              onClick={playSwitchSound}
-              className="vintage-btn vintage-btn-accent"
-              id="hero-contact-me"
-            >
-              <Mail size={14} />
-              <span>Dispatch Note</span>
-            </a>
+              <GlassSurface width={196} height={50} borderRadius={25} {...HERO_GLASS}>
+                <a
+                  href="/resume.pdf"
+                  download="Karthik_Resume.pdf"
+                  onClick={playSwitchSound}
+                  id="hero-download-resume"
+                  className="w-full h-full flex items-center justify-center gap-2 font-poster text-[0.82rem] font-semibold uppercase tracking-[0.12em] no-underline"
+                  style={{ color: 'inherit' }}
+                >
+                  <Download size={15} className="text-[var(--vintage-teal)]" />
+                  <span>Download Resume</span>
+                </a>
+              </GlassSurface>
+
+              <GlassSurface width={174} height={50} borderRadius={25} {...HERO_GLASS}>
+                <a
+                  href="#projects"
+                  onClick={playSwitchSound}
+                  id="hero-view-works"
+                  className="w-full h-full flex items-center justify-center gap-2 font-poster text-[0.82rem] font-semibold uppercase tracking-[0.12em] no-underline"
+                  style={{ color: 'inherit' }}
+                >
+                  <span>Examine Works</span>
+                  <ArrowRight size={14} />
+                </a>
+              </GlassSurface>
+
+              <GlassSurface width={166} height={50} borderRadius={25} {...HERO_GLASS}>
+                <a
+                  href="#contact"
+                  onClick={playSwitchSound}
+                  id="hero-contact-me"
+                  className="w-full h-full flex items-center justify-center gap-2 font-poster text-[0.82rem] font-semibold uppercase tracking-[0.12em] no-underline"
+                  style={{ color: 'inherit' }}
+                >
+                  <Mail size={14} className="text-[var(--vintage-orange)]" />
+                  <span>Dispatch Note</span>
+                </a>
+              </GlassSurface>
+            </GlassGroup>
           </div>
 
           {/* Quick Jump Links */}
@@ -138,17 +183,37 @@ export default function Hero() {
 
             {/* Illustrated Artwork Frame */}
             <div className="journal-card corner-brackets p-3 bg-[var(--bg-card)]">
-              <div className="border border-[var(--ink)] p-2 bg-[var(--bg-card-alt)]">
+              <div className="border border-[var(--glass-border)] rounded-[14px] p-2 bg-[var(--bg-card-alt)]/75">
                 {/* Main Watercolor Painting */}
-                <div className="relative aspect-[4/5] overflow-hidden border border-[var(--ink)] watercolor-wash-overlay">
+                <div className="relative aspect-[4/5] overflow-hidden border border-[var(--ink-rule)] rounded-[12px] watercolor-wash-overlay">
                   <img
                     src="/images/vintage/watercolor_abstract.jpg"
                     alt="Early 20th-century expressive watercolor illustration with pigment bleeding and ink hatching"
                     className="w-full h-full object-cover filter contrast-[1.06] saturate-[1.12]"
                     loading="eager"
                   />
+
+                  {/* Optical Glass Overlay Pill — refracts the watercolor study directly beneath */}
+                  <div className="absolute top-4 left-4 right-4 z-10 flex justify-start pointer-events-auto">
+                    <GlassSurface
+                      width={256}
+                      height={44}
+                      borderRadius={22}
+                      {...HERO_GLASS}
+                      style={{ maxWidth: '100%' }}
+                    >
+                      <div
+                        className="flex items-center gap-2 px-3.5 font-poster text-[0.68rem] uppercase tracking-[0.15em]"
+                        style={{ color: 'inherit' }}
+                      >
+                        <Sparkles size={13} />
+                        <span>PLATE I · LIQUID WASH STUDY</span>
+                      </div>
+                    </GlassSurface>
+                  </div>
+
                   {/* Subtle Inlaid Architectural Pen Sketch Vignette */}
-                  <div className="absolute bottom-3 right-3 w-28 sm:w-36 aspect-square border-2 border-[var(--ink)] shadow-md bg-[var(--bg-card)] p-1 overflow-hidden group">
+                  <div className="absolute bottom-3 right-3 w-28 sm:w-36 aspect-square border border-[var(--ink-rule)] rounded-[10px] shadow-md bg-[var(--bg-card)] p-1 overflow-hidden group">
                     <img
                       src="/images/vintage/sketch_arch.jpg"
                       alt="Hand-drawn architectural ink sketch"

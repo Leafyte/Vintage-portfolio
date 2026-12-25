@@ -7,7 +7,7 @@ import VintagePreloader from '@/components/VintagePreloader';
 import Ribbons from '@/components/Ribbons';
 
 const felipa = localFont({
-  src: '../Felipa/Felipa-Regular.ttf',
+  src: '../public/Felipa/Felipa-Regular.ttf',
   weight: '400',
   style: 'normal',
   variable: '--font-felipa',

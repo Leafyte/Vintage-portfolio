@@ -4,31 +4,22 @@ import { useState, useEffect } from 'react';
 import ThemeControls from '@/components/ThemeSoundControls';
 import { playSwitchSound } from '@/lib/sound';
 import {
-  Compass,
-  User,
-  FolderGit2,
-  BookOpen,
-  Wrench,
-  GraduationCap,
-  Terminal,
-  Newspaper,
-  Award,
-  Mail,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Compass, User, FolderGit2, BookOpen, GraduationCap,
+  Wrench, Terminal, Newspaper, Award, Mail,
+  PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { id: 'hero',         num: '01', label: 'Home',         icon: Compass },
-  { id: 'about',        num: '02', label: 'About',        icon: User },
-  { id: 'projects',     num: '03', label: 'Projects',     icon: FolderGit2 },
-  { id: 'research',     num: '04', label: 'Research',     icon: BookOpen },
-  { id: 'skills',       num: '05', label: 'Skills',       icon: Wrench },
-  { id: 'experience',   num: '06', label: 'Experience',   icon: GraduationCap },
-  { id: 'activity',     num: '07', label: 'Activity',     icon: Terminal },
-  { id: 'blog',         num: '08', label: 'Blog',         icon: Newspaper },
-  { id: 'achievements', num: '09', label: 'Achievements', icon: Award },
-  { id: 'contact',      num: '10', label: 'Contact',      icon: Mail },
+  { id: 'hero',         num: 'I',    label: 'Home',         sub: 'Overview',              icon: Compass },
+  { id: 'about',        num: 'II',   label: 'About',        sub: 'Bio & Details',         icon: User },
+  { id: 'projects',     num: 'III',  label: 'Projects',     sub: 'Featured Work',         icon: FolderGit2 },
+  { id: 'research',     num: 'IV',   label: 'Research',     sub: 'ICIDTSM 2026 Paper',    icon: BookOpen },
+  { id: 'skills',       num: 'V',    label: 'Skills',       sub: 'Technical Stack',       icon: Wrench },
+  { id: 'experience',   num: 'VI',   label: 'Experience',   sub: 'Work & Education',      icon: GraduationCap },
+  { id: 'activity',     num: 'VII',  label: 'Activity',     sub: 'GitHub & Q&A',          icon: Terminal },
+  { id: 'blog',         num: 'VIII', label: 'Blog',         sub: 'Articles & Essays',     icon: Newspaper },
+  { id: 'achievements', num: 'IX',   label: 'Achievements', sub: 'Awards & Honors',       icon: Award },
+  { id: 'contact',      num: 'X',    label: 'Contact',      sub: 'Get in Touch',          icon: Mail },
 ];
 
 export default function SidebarClient() {
@@ -97,16 +88,17 @@ export default function SidebarClient() {
   return (
     <aside
       className={`vintage-sidebar relative ${isCollapsed ? 'is-collapsed' : ''}`}
-      aria-label="Portfolio Navigation"
+      aria-label="Journal Table of Contents"
     >
-      {/* Top Header */}
+      {/* Top Header / Folio Header */}
       <div>
         {isCollapsed ? (
+          /* Collapsed Mini Header */
           <div className="pb-3 mb-3 border-b border-[var(--ink-rule)] text-center space-y-2">
             <button
               type="button"
               onClick={toggleCollapse}
-              className="w-9 h-9 mx-auto border border-[var(--glass-border)] bg-[var(--bg-card)]/80 flex items-center justify-center text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg-surface)] transition-all rounded-full shadow-sm cursor-pointer"
+              className="w-8 h-8 mx-auto border border-[var(--ink)] bg-[var(--bg-card)] flex items-center justify-center text-[var(--ink)] hover:bg-[var(--ink)] hover:text-white transition-all shadow-[1px_1px_0_var(--ink)] rounded-sm cursor-pointer"
               title="Expand sidebar (Ctrl+B)"
               aria-label="Expand sidebar"
             >
@@ -117,15 +109,16 @@ export default function SidebarClient() {
             </div>
           </div>
         ) : (
-          <div className="pb-4 mb-4 border-b border-[var(--ink-rule)]">
+          /* Expanded Full Header */
+          <div className="pb-4 mb-3 border-b border-[var(--ink-rule)]">
             <div className="flex items-center justify-between">
-              <span className="font-poster text-[0.72rem] tracking-[0.18em] uppercase text-[var(--vintage-teal)] font-bold">
+              <span className="font-poster text-[0.72rem] tracking-[0.2em] uppercase text-[var(--vintage-teal)] font-bold">
                 PORTFOLIO 2026
               </span>
               <button
                 type="button"
                 onClick={toggleCollapse}
-                className="p-1.5 border border-[var(--glass-border)] bg-[var(--bg-card)]/80 text-[var(--ink-light)] hover:text-[var(--ink)] hover:border-[var(--ink)] rounded-full transition-all cursor-pointer"
+                className="p-1 border border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-light)] hover:text-[var(--ink)] hover:border-[var(--ink)] rounded-sm transition-all cursor-pointer"
                 title="Collapse sidebar (Ctrl+B)"
                 aria-label="Collapse sidebar"
               >
@@ -135,65 +128,79 @@ export default function SidebarClient() {
             <h2 className="font-serif text-lg font-bold text-[var(--ink)] tracking-tight mt-0.5">
               Karthik M.
             </h2>
-            <p className="text-xs text-[var(--ink-light)] leading-snug">
-              CS Engineer &amp; Edge AI
+            <p className="font-editorial-body text-[0.82rem] italic text-[var(--ink-light)] leading-tight">
+              Engineering &amp; Research Portfolio
             </p>
           </div>
         )}
 
         {/* Navigation list */}
-        <nav className="space-y-1 relative" aria-label="Sections">
-          {NAV_ITEMS.map(({ id, num, label, icon: Icon }, idx) => {
+        <nav className="space-y-1 relative" aria-label="Table of Contents">
+          {/* Vertical ruled guideline (only in expanded mode) */}
+          {!isCollapsed && (
+            <div
+              className="absolute left-[13px] top-2 bottom-2 w-[1px] bg-[var(--ink-rule)] pointer-events-none"
+              aria-hidden="true"
+            />
+          )}
+
+          {NAV_ITEMS.map(({ id, num, label }, idx) => {
             const isActive = activeIdx === idx;
 
             if (isCollapsed) {
+              /* Collapsed Mini Item: Just centered Roman numeral with hover tooltip */
               return (
                 <a
                   key={id}
                   href={`#${id}`}
                   onClick={playSwitchSound}
-                  className={`w-9 h-9 mx-auto flex items-center justify-center rounded-full border transition-all ${
+                  className={`w-9 h-9 mx-auto flex items-center justify-center font-mono text-[0.68rem] rounded-full border transition-all ${
                     isActive
-                      ? 'bg-[var(--vintage-teal)] text-white border-[var(--vintage-teal)] shadow-sm scale-105'
-                      : 'bg-[var(--bg-card)]/70 text-[var(--ink-light)] border-[var(--glass-border)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
+                      ? 'bg-[var(--vintage-teal)] text-white border-[var(--vintage-teal)] font-bold shadow-[2px_2px_0_var(--ink)] scale-110'
+                      : 'bg-[var(--bg-card)] text-[var(--ink-faint)] border-[var(--ink-rule)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
                   }`}
                   aria-current={isActive ? 'location' : undefined}
-                  title={label}
+                  title={`${num}. ${label}`}
                 >
-                  <Icon size={15} />
+                  {num}
                 </a>
               );
             }
 
+            /* Expanded Full Item */
             return (
               <a
                 key={id}
                 href={`#${id}`}
                 onClick={playSwitchSound}
-                className={`group flex items-center gap-2.5 px-3 py-2 text-xs transition-all duration-150 relative rounded-xl ${
+                className={`group flex items-center gap-2.5 px-2 py-1.5 text-xs transition-all duration-150 relative rounded-sm ${
                   isActive
-                    ? 'text-[var(--ink)] font-semibold bg-[rgba(40,111,112,0.14)] shadow-sm'
-                    : 'text-[var(--ink-light)] hover:text-[var(--ink)] hover:bg-[rgba(37,45,53,0.06)]'
+                    ? 'text-[var(--ink)] font-semibold bg-[rgba(40,111,112,0.12)] border-l-2 border-[var(--vintage-teal)] shadow-sm'
+                    : 'text-[var(--ink-light)] hover:text-[var(--ink)] hover:bg-[rgba(37,45,53,0.04)]'
                 }`}
                 aria-current={isActive ? 'location' : undefined}
               >
                 <span
-                  className={`w-6 h-6 flex items-center justify-center rounded-full border transition-colors ${
+                  className={`w-5 h-5 flex items-center justify-center font-mono text-[0.62rem] rounded-full border transition-colors ${
                     isActive
                       ? 'bg-[var(--vintage-teal)] text-white border-[var(--vintage-teal)]'
-                      : 'bg-[var(--bg-card)]/75 text-[var(--ink-faint)] border-[var(--glass-border)] group-hover:border-[var(--ink)] group-hover:text-[var(--ink)]'
+                      : 'bg-[var(--bg-card)] text-[var(--ink-faint)] border-[var(--ink-rule)] group-hover:border-[var(--ink)] group-hover:text-[var(--ink)]'
                   }`}
                 >
-                  <Icon size={12} />
+                  {num}
                 </span>
 
-                <div className="flex-1 min-w-0 flex items-center justify-between">
-                  <span className="font-sans text-[0.82rem] truncate">
-                    {label}
-                  </span>
-                  <span className="font-mono text-[0.62rem] text-[var(--ink-faint)]">
-                    {num}
-                  </span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between">
+                    <span className="font-poster text-[0.74rem] uppercase tracking-[0.08em] truncate">
+                      {label}
+                    </span>
+                    {isActive && (
+                      <span className="text-[var(--vintage-orange)] text-[0.75rem] font-bold">
+                        ✦
+                      </span>
+                    )}
+                  </div>
                 </div>
               </a>
             );
@@ -202,19 +209,21 @@ export default function SidebarClient() {
       </div>
 
       {/* Footer controls */}
-      <div className="pt-3 border-t border-[var(--ink-rule)] space-y-2.5">
+      <div className="pt-3 border-t border-[var(--ink-rule)] space-y-2">
         {isCollapsed ? (
+          /* Collapsed Mini Footer Controls */
           <div className="flex flex-col items-center gap-2">
             <ThemeControls compact={true} />
           </div>
         ) : (
+          /* Expanded Full Footer Controls */
           <>
             <div className="flex items-center justify-between">
               <ThemeControls />
             </div>
 
-            <div className="text-[0.7rem] text-[var(--ink-faint)] text-center leading-tight">
-              Built with care &amp; clarity
+            <div className="text-[0.65rem] font-editorial-body italic text-[var(--ink-faint)] text-center leading-tight">
+              &ldquo;Drawn with ink &amp; logic&rdquo;
             </div>
           </>
         )}

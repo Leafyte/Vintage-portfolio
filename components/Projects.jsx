@@ -1,63 +1,38 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
-import { ArrowRight, ExternalLink, MoveHorizontal } from 'lucide-react';
+import { useState } from 'react';
+import { FolderGit2, ArrowRight, ExternalLink, Cpu, ShieldCheck, TrendingUp, Layers, Terminal, FileCode, Check } from 'lucide-react';
 import { GithubIcon } from '@/components/Icons';
 import { playSwitchSound } from '@/lib/sound';
-import GlassSurface, { GlassLens } from '@/components/GlassSurface';
-import LiquidDrag from '@/components/LiquidDrag';
 import SkeletonImage from '@/components/SkeletonImage';
-
-const VIEW_MODES = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'architecture', label: 'Architecture' },
-  { id: 'terminal', label: 'Terminal' },
-];
-
-const PROJECT_GLASS = {
-  tint: 'auto',
-  tintOpacity: 0.7,
-  frost: 10,
-  refraction: 1,
-  depth: 20,
-  zoom: 1,
-  dispersion: 0,
-  shine: 1,
-  lightAngle: 0,
-  shadow: 0.5,
-  saturation: 1,
-  brightness: 1,
-  elasticity: 1,
-  followPointer: false,
-};
 
 const PROJECTS = [
   {
     id: 'prism',
-    label: 'Project 01',
+    plate: 'EXHIBIT A · SPECIMEN 01',
     category: 'Edge Computing & Conversational AI',
     title: 'PRISM',
-    subtitle: 'Offline Conversational AI on Raspberry Pi',
+    subtitle: 'Offline Conversational Intelligence on Constrained Silicon',
     image: '/images/prism.webp',
-    badge: 'Peer-Reviewed Research',
+    badge: 'PEER-REVIEWED RESEARCH',
     badgeVariant: 'plate-badge-teal',
     description:
-      'A fully offline conversational AI assistant built for resource-constrained edge devices (Raspberry Pi 4B). Combines quantized TinyLlama 1.1B with a local SQLite vector store to maintain context across multi-turn conversations without any internet connection.',
+      'A hybrid contextual reasoning architecture and fully offline conversational agent engineered for resource-constrained edge devices (Raspberry Pi 4B). Combines quantized TinyLlama 1.1B with an air-gapped contextual retrieval store to prevent context degradation across multi-turn exchanges.',
     specs: [
-      { label: 'Hardware', val: 'Raspberry Pi 4B (4GB)' },
-      { label: 'Model', val: 'Quantized TinyLlama 1.1B' },
-      { label: 'Memory Store', val: 'Local Vector SQLite' },
-      { label: 'Accuracy', val: '0.884 Multi-turn Score' },
+      { label: 'Platform', val: 'Raspberry Pi 4B (4GB)' },
+      { label: 'Inference', val: 'Quantized TinyLlama 1.1B' },
+      { label: 'Retrieval', val: 'Contextual Vector SQLite' },
+      { label: 'Evaluation', val: '0.884 Multi-turn Acc.' },
     ],
     tags: ['Edge AI', 'TinyLlama', 'Ollama', 'Python', 'SQLite', 'Raspberry Pi'],
     githubUrl: 'https://github.com/leafyte/prism',
     liveUrl: 'https://prism-demo.com',
-    highlight: 'Zero cloud dependencies — 22.6% better multi-turn recall than baseline.',
+    handwrittenNote: '“Zero cloud dependencies — 22.6% over baseline context recall”',
     blueprintDiagram: `
 ┌─────────────────────────────────────────────────────────────┐
-│  PRISM ARCHITECTURE (RASPBERRY PI 4B · ARM CORTEX-A72)      │
+│  PRISM EMBEDDED TOPOLOGY (RASPBERRY PI 4B · CORTEX-A72)     │
 ├─────────────────────────────────────────────────────────────┤
-│  [User Prompt] ──► [Context Window Buffer: SQLite Vector]   │
+│  [Prompt Input] ──► [Context Window Buffer: SQLite Vector]   │
 │                             │                               │
 │                             ▼                               │
 │                 [TinyLlama 1.1B (Q4_K_M)]                   │
@@ -66,203 +41,124 @@ const PROJECTS = [
 │           [Temporal Decay Context Synthesizer]              │
 │                             │                               │
 │                             ▼                               │
-│                [Offline Local Response]                     │
+│             [Deterministic Offline Response]                │
 └─────────────────────────────────────────────────────────────┘`,
     asciiArt: `
   .--------------------------------------------------.
- /  [■] PRISM EDGE RUNTIME · OFFLINE CONVERSATION     \\
+ /  [■] PRISM EDGE KERNEL · AIR-GAPPED CONVERSATION   \\
 |  +------------------------------------------------+  |
 |  | RAM: [████████░░░░░░░░░░░░] 912 MB / 4096 MB   |  |
 |  | Context: 0.884 Recall Score (Multi-turn Valid) |  |
-|  | Inference speed: 1.82s/turn on Raspberry Pi 4B |  |
-|  | Network: Localhost :11434 (100% Offline)       |  |
+|  | Inference latency: 1.82s/token batch on Pi 4B  |  |
+|  | Socket: Localhost loopback :11434 (No Egress)  |  |
 |  +------------------------------------------------+  |
  \\____________________________________________________/
 `,
   },
   {
     id: 'manaksetu',
-    label: 'Project 02',
-    category: 'Computer Vision & Compliance NLP',
+    plate: 'EXHIBIT B · SPECIMEN 02',
+    category: 'Computer Vision & Regulatory NLP',
     title: 'MANAKSETU',
-    subtitle: 'Automated Legal Metrology Compliance Checker',
+    subtitle: 'Automated Legal Metrology Compliance Inspection Platform',
     image: '/images/manaksetu.webp',
-    badge: 'SIH National Finalist',
+    badge: 'SIH NATIONAL FINALIST',
     badgeVariant: 'plate-badge-orange',
     description:
-      'An automated audit tool verifying e-commerce packaging compliance under the Indian Legal Metrology (Packaged Commodities) Rules. Combines multi-lingual OCR, layout parsing, and a rule engine to flag missing or invalid product declarations.',
+      'An intelligent audit apparatus automating compliance verification under the Indian Legal Metrology (Packaged Commodities) Rules. Integrates optical character recognition, bounding-box layout parsing, and a deterministic regulatory rule matrix to detect illicit labeling and packaging non-conformities.',
     specs: [
-      { label: 'Domain', val: 'Regulatory Compliance' },
-      { label: 'Vision', val: 'Multi-lingual OCR' },
-      { label: 'Rule Engine', val: 'Packaged Commodity 2011' },
-      { label: 'Award', val: 'SIH National Finalist' },
+      { label: 'Domain', val: 'Govt. Standards Audit' },
+      { label: 'Vision', val: 'Multi-lingual OCR Engine' },
+      { label: 'Rules Engine', val: 'Packaged Commodity 2011' },
+      { label: 'Recognition', val: 'National Finalist (SIH)' },
     ],
     tags: ['Computer Vision', 'OCR', 'NLP', 'FastAPI', 'React', 'Legal Metrology'],
     githubUrl: 'https://github.com/leafyte/manaksetu',
     liveUrl: 'https://manaksetu.web.app',
-    highlight: 'Built for the Ministry of Consumer Affairs inspection workflow.',
+    handwrittenNote: '“Built for the Ministry of Consumer Affairs inspection workflow”',
     blueprintDiagram: `
 ┌─────────────────────────────────────────────────────────────┐
-│  MANAKSETU PIPELINE (LEGAL METROLOGY ACT 2009)              │
+│  MANAKSETU REGULATORY PIPELINE (LEGAL METROLOGY ACT 2009)   │
 ├─────────────────────────────────────────────────────────────┤
-│  [Product Listing] ──► [Layout Parsing & OCR Engine]        │
-│                                    │                        │
-│                                    ▼                        │
+│  [E-Commerce SKU Stream] ──► [Layout Parsing / OCR Engine]  │
+│                                      │                      │
+│                                      ▼                      │
 │                 [Rule Verification Matrix: PCR 2011]        │
-│                                    │                        │
-│                                    ▼                        │
-│         [Violation Report & Automated Notice Draft]         │
+│                                      │                      │
+│                                      ▼                      │
+│         [Violation Heatmap & Automated Notice Dispatch]     │
 └─────────────────────────────────────────────────────────────┘`,
     asciiArt: `
   ┌───────────────────────────────────────────────────┐
-  │  MANAKSETU COMPLIANCE VERIFICATION ENGINE         │
+  │  MANAKSETU STANDARDS VERIFICATION DESK             │
   │  STATUS: [NATIONAL FINALIST · SMART INDIA HACK]   │
   │  ------------------------------------------------ │
-  │  Net Quantity:         [ VERIFIED · RULE 6(1)A ]  │
+  │  Net Quantity Stamp:   [ VERIFIED · RULE 6(1)A ]  │
   │  Manufacturer Address: [ VERIFIED · RULE 6(1)B ]  │
-  │  Consumer Care Info:   [ DETECTED · RULE 6(1)C ]  │
-  │  Precision: 96.4% across 2,500 Catalog Products   │
+  │  Consumer Care Contact:[ DETECTED · RULE 6(1)C ]  │
+  │  Compliance Precision: 96.4% on 2,500 Catalog SKUs│
   └───────────────────────────────────────────────────┘
 `,
   },
   {
     id: 'sports-predictor',
-    label: 'Project 03',
-    category: 'Machine Learning & Sports Analytics',
+    plate: 'EXHIBIT C · SPECIMEN 03',
+    category: 'Statistical Modeling & Predictive Analytics',
     title: 'Sports Predictor',
-    subtitle: 'Machine Learning Match Outcome Predictor',
+    subtitle: 'Multivariate Forecasting Almanac for Match Outcomes',
     image: '/images/sports_predictor.webp',
-    badge: 'ML Analytics',
+    badge: 'ANALYTICAL ALMANAC',
     badgeVariant: 'plate-badge-olive',
     description:
-      'A machine learning web app forecasting win probabilities for IPL cricket, NBA basketball, and European football matches. Uses 10+ years of historical stats, head-to-head trends, weather, and venue factors with gradient-boosted ensembles.',
+      'A machine learning prediction engine modeling outcome probabilities for IPL cricket, NBA basketball, and European football fixtures. Synthesizes decade-long telemetry, head-to-head match histories, weather conditions, and pitch decay factors via gradient-boosted ensembles.',
     specs: [
-      { label: 'Dataset', val: '10+ Years Match Data' },
-      { label: 'Models', val: 'GBDT & Logistic Reg.' },
-      { label: 'Backend', val: 'Flask REST API' },
-      { label: 'Frontend', val: 'Interactive Odds UI' },
+      { label: 'Datasets', val: '10+ Years Historical Data' },
+      { label: 'Algorithms', val: 'GBDT & Logistic Regressors' },
+      { label: 'Serving', val: 'Flask RESTful Service' },
+      { label: 'Interface', val: 'Interactive Odds Visualizer' },
     ],
     tags: ['Machine Learning', 'Flask', 'Pandas', 'Scikit-Learn', 'Data Analytics'],
     githubUrl: 'https://github.com/leafyte/sports-predictor',
     liveUrl: 'https://sports-predictor-live.com',
-    highlight: 'Includes dynamic Elo ratings and venue pitch factor adjustments.',
+    handwrittenNote: '“Dynamic Elo adjustments & venue pitch erosion factors”',
     blueprintDiagram: `
 ┌─────────────────────────────────────────────────────────────┐
-│  SPORTS PREDICTION ENSEMBLE (HISTORICAL STATS PIPELINE)     │
+│  SPORTS PREDICTION ENSEMBLE (HISTORICAL TELEMETRY MATRIX)   │
 ├─────────────────────────────────────────────────────────────┤
-│  [Match Stats & Lineups] ──► [Venue & Form Feature Weights] │
-│                                        │                    │
-│                                        ▼                    │
+│  [Live Odds & Lineups] ──► [Pitch & Decay Feature Weights]  │
+│                                      │                      │
+│                                      ▼                      │
 │                     [Gradient-Boosted Decision Trees]       │
-│                                        │                    │
-│                                        ▼                    │
-│                 [Win Probability & Confidence Output]       │
+│                                      │                      │
+│                                      ▼                      │
+│             [Probabilistic Match Outcome Distribution]      │
 └─────────────────────────────────────────────────────────────┘`,
     asciiArt: `
   ╔═══════════════════════════════════════════════════╗
-  ║  SPORTS MATCH FORECASTING ENGINE                  ║
+  ║  SPORTING ALMANAC & ODDS FORECASTING ENGINE       ║
   ╠═══════════════════════════════════════════════════╣
   ║  IPL Cricket:   Team A [64.2%] vs Team B [35.8%]  ║
-  ║  Top Features:  1. Venue Pitch Factor             ║
-  ║                 2. Powerplay Scoring Rate         ║
-  ║                 3. 5-Year Head-to-Head Form       ║
-  ║  API Server:    Flask JSON Service                ║
+  ║  Feature Rank:  1. Venue Pitch Erosion Index      ║
+  ║                 2. Powerplay Boundary Frequency   ║
+  ║                 3. Head-to-Head 5-Year Drift      ║
+  ║  Serving Engine: Flask JSON API · Zero Drift      ║
   ╚═══════════════════════════════════════════════════╝
 `,
   },
 ];
 
 export default function Projects() {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [showAll, setShowAll] = useState(false);
-  const [isDark, setIsDark] = useState(false);
-  const liquidRef = useRef(null);
-
+  // Track active tactile tab for each project: 'folio' | 'blueprint' | 'ascii'
   const [viewModes, setViewModes] = useState({
-    prism: 'overview',
-    manaksetu: 'overview',
-    'sports-predictor': 'overview',
+    prism: 'folio',
+    manaksetu: 'folio',
+    'sports-predictor': 'folio',
   });
-
-  useEffect(() => {
-    const syncTheme = () => {
-      setIsDark(document.documentElement.dataset.theme === 'dark');
-    };
-    syncTheme();
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  const liquidItems = useMemo(
-    () =>
-      isDark
-        ? [
-            {
-              title: 'PRISM',
-              image: '/images/prism.webp',
-              background: '#193135',
-              color: '#DDF0F0',
-              imageScale: 1.04,
-              alt: 'Offline Conversational AI on Raspberry Pi',
-            },
-            {
-              title: 'MANAKSETU',
-              image: '/images/manaksetu.webp',
-              background: '#35221A',
-              color: '#F5E1D2',
-              imageScale: 1.04,
-              alt: 'Automated Legal Metrology Compliance Checker',
-            },
-            {
-              title: 'Sports Predictor',
-              image: '/images/sports_predictor.webp',
-              background: '#23291F',
-              color: '#E5EAD9',
-              imageScale: 1.04,
-              alt: 'Machine Learning Match Outcome Predictor',
-            },
-          ]
-        : [
-            {
-              title: 'PRISM',
-              image: '/images/prism.webp',
-              background: '#C3DCDC',
-              color: '#132D30',
-              imageScale: 1.04,
-              alt: 'Offline Conversational AI on Raspberry Pi',
-            },
-            {
-              title: 'MANAKSETU',
-              image: '/images/manaksetu.webp',
-              background: '#EED4BE',
-              color: '#341D12',
-              imageScale: 1.04,
-              alt: 'Automated Legal Metrology Compliance Checker',
-            },
-            {
-              title: 'Sports Predictor',
-              image: '/images/sports_predictor.webp',
-              background: '#D7DCC6',
-              color: '#202617',
-              imageScale: 1.04,
-              alt: 'Machine Learning Match Outcome Predictor',
-            },
-          ],
-    [isDark]
-  );
 
   const setProjectView = (id, mode) => {
     playSwitchSound();
     setViewModes((prev) => ({ ...prev, [id]: mode }));
   };
-
-  const visibleProjects = showAll
-    ? PROJECTS.map((project, idx) => ({ project, idx }))
-    : [{ project: PROJECTS[activeIdx] || PROJECTS[0], idx: activeIdx }];
 
   return (
     <section id="projects" className="content-section">
@@ -270,13 +166,14 @@ export default function Projects() {
       <div className="editorial-section-header">
         <div>
           <span className="editorial-section-tag">
-            03 &nbsp;&middot;&nbsp; Selected Work
+            SECTION III &nbsp;·&nbsp; SELECTED PROJECTS
           </span>
           <h2 className="editorial-section-title">
+            <span className="editorial-section-number">III.</span>
             <span>Featured Projects</span>
           </h2>
           <p className="editorial-section-sub">
-            Drag across the showcase to switch projects and explore their architecture and specs below.
+            Working prototypes, deployed systems, and software engineering projects.
           </p>
         </div>
 
@@ -291,249 +188,185 @@ export default function Projects() {
         </a>
       </div>
 
-      {/* LiquidDrag Interactive Showcase Stage */}
-      <div className="journal-card p-3 sm:p-4 mb-6">
-        <div className="relative h-[300px] sm:h-[400px] md:h-[460px] w-full rounded-2xl overflow-hidden border border-[var(--glass-border)]">
-          <LiquidDrag
-            ref={liquidRef}
-            items={liquidItems}
-            initialIndex={0}
-            duration={0.85}
-            dragSensitivity={1}
-            distortion={1}
-            dispersion={1}
-            shine={1}
-            titleSize={0.94}
-            imageSize={1}
-            rotateImages={false}
-            fontFamily="Plus Jakarta Sans, Helvetica Neue, Arial, sans-serif"
-            fontWeight={600}
-            maxDpr={2}
-            draggable
-            keyboard
-            showArrows
-            loop
-            ariaLabel="Featured projects interactive carousel"
-            onIndexChange={(nextIdx) => {
-              setActiveIdx(nextIdx);
-              playSwitchSound();
-            }}
-          />
-        </div>
-
-        {/* Project Selector Strip */}
-        <div className="pt-3.5 px-1 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {PROJECTS.map((project, idx) => {
-              const isSelected = activeIdx === idx;
-              return (
-                <button
-                  key={project.id}
-                  type="button"
-                  onClick={() => {
-                    if (activeIdx !== idx) {
-                      liquidRef.current?.goTo(idx);
-                    }
-                  }}
-                  className={`px-3.5 py-1.5 rounded-full font-sans text-xs font-semibold border transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-[var(--ink)] text-[var(--bg-surface)] border-[var(--ink)] shadow-sm'
-                      : 'bg-transparent text-[var(--ink-light)] border-[var(--glass-border)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  0{idx + 1} &middot; {project.title}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-3 text-xs text-[var(--ink-faint)]">
-            <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[0.7rem]">
-              <MoveHorizontal size={13} className="text-[var(--vintage-teal)]" />
-              <span>Drag or use &larr; &rarr; keys</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                playSwitchSound();
-                setShowAll((prev) => !prev);
-              }}
-              className="px-3 py-1 rounded-full border border-[var(--glass-border)] text-[var(--ink-light)] hover:text-[var(--ink)] hover:border-[var(--ink)] font-sans text-xs font-medium transition-colors cursor-pointer"
-            >
-              {showAll ? 'Show Selected Only' : 'Show All 3'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Synced Project Details Card(s) */}
-      <div className="space-y-8">
-        {visibleProjects.map(({ project, idx }) => {
-          const currentMode = viewModes[project.id] || 'overview';
+      {/* Projects Stack */}
+      <div className="space-y-10">
+        {PROJECTS.map((project, idx) => {
+          const currentMode = viewModes[project.id] || 'folio';
 
           return (
             <article
               key={project.id}
-              className="journal-card corner-brackets p-6 sm:p-8 overflow-hidden transition-all duration-300"
+              className="journal-card corner-brackets p-5 sm:p-7 bg-[var(--bg-card)] overflow-hidden transition-all duration-300"
             >
-              {/* Card Header & Liquid Glass Mode Switcher */}
-              <div className="flex flex-wrap items-center justify-between pb-4 mb-5 border-b border-[var(--ink-rule)] gap-3">
+              {/* Top Plate Ledger Banner & Tactile View Mode Selector */}
+              <div className="flex flex-wrap items-center justify-between pb-3 mb-5 border-b border-[var(--ink-rule)] gap-3">
                 <div className="flex items-center gap-3">
                   <span className={`plate-badge ${project.badgeVariant}`}>
                     {project.badge}
                   </span>
-                  <span className="font-mono text-xs text-[var(--ink-faint)]">
-                    {project.label}
+                  <span className="font-mono text-xs uppercase tracking-widest text-[var(--ink-faint)]">
+                    {project.plate}
                   </span>
                 </div>
 
-                {/* Liquid Glass Mode Switcher */}
-                <GlassSurface
-                  width={300}
-                  height={44}
-                  borderRadius={22}
-                  {...PROJECT_GLASS}
-                >
-                  <nav
-                    aria-label={`${project.title} view mode`}
-                    style={{
-                      display: 'flex',
-                      width: '100%',
-                      height: 36,
-                      padding: '0 4px',
-                    }}
+                {/* Tactile Mode Switcher */}
+                <div className="flex items-center border border-[var(--ink)] bg-[var(--bg-surface)] p-0.5 shadow-[1px_1px_0_var(--ink)]">
+                  <button
+                    type="button"
+                    onClick={() => setProjectView(project.id, 'folio')}
+                    className={`px-2.5 py-1 text-[0.68rem] font-poster uppercase tracking-wider transition-colors ${
+                      currentMode === 'folio'
+                        ? 'bg-[var(--ink)] text-[var(--bg-surface)] font-bold'
+                        : 'text-[var(--ink-light)] hover:text-[var(--ink)]'
+                    }`}
                   >
-                    {VIEW_MODES.map((mode) => (
-                      <button
-                        key={mode.id}
-                        type="button"
-                        onClick={() => setProjectView(project.id, mode.id)}
-                        className="font-sans"
-                        style={{
-                          flex: 1,
-                          background: 'none',
-                          border: 0,
-                          color: 'inherit',
-                          fontSize: '0.74rem',
-                          fontWeight: currentMode === mode.id ? 700 : 500,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {mode.label}
-                      </button>
-                    ))}
-                  </nav>
-                  <GlassLens
-                    value={Math.max(0, VIEW_MODES.findIndex((m) => m.id === currentMode))}
-                    onChange={(i) => {
-                      const next = VIEW_MODES[i];
-                      if (next) setProjectView(project.id, next.id);
-                    }}
-                  />
-                </GlassSurface>
+                    📜 Overview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setProjectView(project.id, 'blueprint')}
+                    className={`px-2.5 py-1 text-[0.68rem] font-poster uppercase tracking-wider transition-colors ${
+                      currentMode === 'blueprint'
+                        ? 'bg-[var(--ink)] text-[var(--bg-surface)] font-bold'
+                        : 'text-[var(--ink-light)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    📐 Architecture
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setProjectView(project.id, 'ascii')}
+                    className={`px-2.5 py-1 text-[0.68rem] font-poster uppercase tracking-wider transition-colors ${
+                      currentMode === 'ascii'
+                        ? 'bg-[var(--ink)] text-[var(--bg-surface)] font-bold'
+                        : 'text-[var(--ink-light)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    ⌨ Terminal
+                  </button>
+                </div>
               </div>
 
-              {/* Dynamic View Content */}
-              {currentMode === 'architecture' ? (
-                <div className="space-y-4">
+              {/* Dynamic View Mode Content */}
+              {currentMode === 'blueprint' ? (
+                /* Mode 2: Blueprint Schematic View */
+                <div className="space-y-4 animate-in fade-in duration-200">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="font-serif text-xl sm:text-2xl font-bold text-[var(--ink)]">
-                        {project.title} &mdash; System Architecture
+                        {project.title} &mdash; Architectural Schematic
                       </h3>
-                      <p className="text-sm text-[var(--vintage-teal)]">
-                        Data flow and component pipeline
+                      <p className="font-editorial-body text-sm italic text-[var(--vintage-teal)]">
+                        Low-level data flow and modular hardware interconnect topology
                       </p>
                     </div>
+                    <span className="font-mono text-xs text-[var(--ink-faint)]">
+                      SPEC-BLUEPRINT N° {idx + 1}
+                    </span>
                   </div>
 
-                  <pre className="p-5 rounded-2xl bg-[var(--bg-surface)]/90 border border-[var(--glass-border)] font-mono text-xs sm:text-sm text-[var(--ink)] overflow-x-auto shadow-inner">
+                  <pre className="p-4 bg-[var(--bg-surface)] border-2 border-[var(--ink)] font-mono text-xs sm:text-sm text-[var(--ink)] overflow-x-auto shadow-[2px_2px_0_var(--ink)]">
                     {project.blueprintDiagram}
                   </pre>
 
-                  <div className="flex items-center justify-end text-xs">
+                  <div className="flex items-center justify-between text-xs font-mono text-[var(--ink-faint)]">
+                    <span>STATUS: VALIDATED SCHEMATIC</span>
                     <button
                       type="button"
-                      onClick={() => setProjectView(project.id, 'overview')}
-                      className="underline text-[var(--vintage-teal)] hover:text-[var(--ink)] cursor-pointer"
+                      onClick={() => setProjectView(project.id, 'folio')}
+                      className="underline text-[var(--vintage-teal)] hover:text-[var(--ink)]"
                     >
-                      &larr; Back to Overview
+                      ← Return to Narrative Folio
                     </button>
                   </div>
                 </div>
-              ) : currentMode === 'terminal' ? (
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-[var(--ink)]">
-                      {project.title} &mdash; Runtime Snapshot
-                    </h3>
-                    <p className="text-sm text-[var(--vintage-orange)]">
-                      Measured performance &amp; status output
-                    </p>
+              ) : currentMode === 'ascii' ? (
+                /* Mode 3: ASCII Terminal Matrix View */
+                <div className="space-y-4 animate-in fade-in duration-200">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-serif text-xl sm:text-2xl font-bold text-[var(--ink)]">
+                        {project.title} &mdash; ASCII Machine State
+                      </h3>
+                      <p className="font-editorial-body text-sm italic text-[var(--vintage-orange)]">
+                        Quantized runtime telemetric ledger
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs text-[var(--ink-faint)]">
+                      TERMINAL FEED
+                    </span>
                   </div>
 
-                  <pre className="p-5 rounded-2xl bg-[#181E24] text-[#F3EBDD] border border-[var(--glass-border)] font-mono text-xs sm:text-sm overflow-x-auto shadow-lg">
+                  <pre className="p-4 bg-[#181E24] text-[#E9DCC3] border-2 border-[var(--ink)] font-mono text-xs sm:text-sm overflow-x-auto shadow-[3px_3px_0_var(--ink)]">
                     {project.asciiArt}
                   </pre>
 
-                  <div className="flex items-center justify-end text-xs">
+                  <div className="flex items-center justify-between text-xs font-mono text-[var(--ink-faint)]">
+                    <span>EMBEDDED EMULATOR READY</span>
                     <button
                       type="button"
-                      onClick={() => setProjectView(project.id, 'overview')}
-                      className="underline text-[var(--vintage-teal)] hover:text-[var(--ink)] cursor-pointer"
+                      onClick={() => setProjectView(project.id, 'folio')}
+                      className="underline text-[var(--vintage-teal)] hover:text-[var(--ink)]"
                     >
-                      &larr; Back to Overview
+                      ← Return to Narrative Folio
                     </button>
                   </div>
                 </div>
               ) : (
-                /* Overview Mode: avoids repeating the LiquidDrag preview image when focused */
-                <div className={showAll ? 'grid grid-cols-1 lg:grid-cols-12 gap-7 items-start' : 'space-y-5'}>
-                  {showAll && (
-                    <div className="lg:col-span-5 space-y-3">
-                      <div className="rounded-2xl border border-[var(--glass-border)] p-2 bg-[var(--bg-card-alt)]/70">
-                        <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-[var(--glass-border)] bg-[var(--bg-surface)]">
-                          <SkeletonImage
-                            src={project.image}
-                            alt={`${project.title} preview`}
-                            wrapperClassName="w-full h-full"
-                            className="w-full h-full object-cover"
-                          />
+                /* Mode 1: Narrative Editorial Folio */
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start animate-in fade-in duration-200">
+                  {/* Screenshot in Etched Frame */}
+                  <div className="lg:col-span-5 space-y-3">
+                    <div className="border-2 border-[var(--ink)] p-2 bg-[var(--bg-card-alt)] shadow-[2px_2px_0_var(--ink)]">
+                      <div className="relative aspect-[16/10] overflow-hidden border border-[var(--ink)] bg-[var(--bg-surface)]">
+                        <SkeletonImage
+                          src={project.image}
+                          alt={`${project.title} preview`}
+                          wrapperClassName="w-full h-full"
+                          className="w-full h-full object-cover filter contrast-[1.05] sepia-[0.12]"
+                          loading="lazy"
+                        />
+                        <div className="absolute top-2 left-2 bg-[var(--ink)] text-[var(--bg-surface)] px-2 py-0.5 text-[0.6rem] font-mono uppercase tracking-widest">
+                          FIG. {idx + 3} · SCHEMATIC
                         </div>
                       </div>
                     </div>
-                  )}
 
-                  <div className={showAll ? 'lg:col-span-7 space-y-4' : 'space-y-5'}>
+                    {/* Handwritten margin annotation */}
+                    <div className="px-1 text-center sm:text-left">
+                      <span className="handwritten-annotation text-sm text-[var(--vintage-terracotta)]">
+                        {project.handwrittenNote}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Editorial Description & Technical Specification Table */}
+                  <div className="lg:col-span-7 space-y-4">
                     <div>
                       <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink)] tracking-tight">
                         {project.title}
                       </h3>
-                      <p className="text-base text-[var(--vintage-teal)] font-medium mt-0.5">
+                      <p className="font-editorial-body text-base italic text-[var(--ink-light)] mt-0.5">
                         {project.subtitle}
                       </p>
                     </div>
 
-                    <p className="text-sm sm:text-base text-[var(--ink-light)] leading-relaxed font-sans">
+                    <p className="text-sm sm:text-[0.95rem] text-[var(--ink-light)] leading-relaxed font-sans">
                       {project.description}
                     </p>
 
-                    <p className="text-sm text-[var(--vintage-terracotta)] font-medium">
-                      Highlight: {project.highlight}
-                    </p>
-
-                    {/* Key Specs */}
-                    <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-surface)]/80 p-4">
-                      <div className="font-poster text-[0.7rem] tracking-[0.14em] uppercase text-[var(--ink-faint)] mb-2.5 font-bold">
-                        Key Specifications
+                    {/* Technical Specification Matrix */}
+                    <div className="border border-[var(--ink-rule)] bg-[var(--bg-surface)] p-3 rounded-sm">
+                      <div className="font-poster text-[0.68rem] tracking-[0.16em] uppercase text-[var(--ink-faint)] mb-2 font-bold">
+                        SPECIFICATION RUBRIC
                       </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                         {project.specs.map((spec, sIdx) => (
                           <div key={sIdx} className="space-y-0.5">
                             <span className="block font-mono text-[0.65rem] text-[var(--ink-faint)] uppercase">
                               {spec.label}
                             </span>
-                            <span className="font-sans font-bold text-[var(--ink)] text-xs sm:text-sm block leading-tight">
+                            <span className="font-serif font-bold text-[var(--ink)] text-[0.8rem] block leading-tight">
                               {spec.val}
                             </span>
                           </div>
@@ -541,37 +374,37 @@ export default function Projects() {
                       </div>
                     </div>
 
-                    {/* Tech Tags */}
-                    <div className="flex flex-wrap items-center gap-2">
+                    {/* Tech Badges */}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
                       {project.tags.map((tag, tIdx) => (
                         <span
                           key={tIdx}
-                          className="font-mono text-xs px-3 py-1 rounded-full border border-[var(--glass-border)] bg-[var(--bg-card)]/80 text-[var(--ink-light)]"
+                          className="font-mono text-[0.7rem] px-2 py-0.5 border border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-light)]"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
 
-                    {/* Action Links */}
-                    <div className="pt-1 flex flex-wrap items-center gap-3">
+                    {/* Link Dispatches */}
+                    <div className="pt-2 flex flex-wrap items-center gap-3">
                       <a
                         href={project.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="vintage-btn text-xs py-2 px-4"
+                        className="vintage-btn text-xs py-1.5 px-3.5"
                       >
                         <GithubIcon size={14} />
-                        <span>View Source Code</span>
+                        <span>Inspect Repository</span>
                       </a>
                       <a
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="vintage-btn vintage-btn-primary text-xs py-2 px-4"
+                        className="vintage-btn vintage-btn-primary text-xs py-1.5 px-3.5"
                       >
                         <ExternalLink size={14} />
-                        <span>Live Demo</span>
+                        <span>View Live Prototype</span>
                         <ArrowRight size={13} />
                       </a>
                     </div>

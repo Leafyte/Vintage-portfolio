@@ -1,6 +1,6 @@
 import './globals.css';
 import SidebarClient from '@/components/SidebarClient';
-import GlassFloatingDock from '@/components/GlassFloatingDock';
+import MobileNav from '@/components/MobileNav';
 import AsciiCanvasBackground from '@/components/AsciiCanvasBackground';
 import VintagePreloader from '@/components/VintagePreloader';
 
@@ -58,8 +58,8 @@ export default function RootLayout({ children }) {
           </main>
         </div>
 
-        {/* Mobile Floating Liquid Glass Dock */}
-        <GlassFloatingDock />
+        {/* Mobile bottom pocket ledger nav */}
+        <MobileNav />
       </body>
     </html>
   );

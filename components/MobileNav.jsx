@@ -8,16 +8,16 @@ import {
 } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { id: 'hero',         label: 'Prologue',   icon: Compass },
-  { id: 'about',        label: 'Folio',      icon: User },
-  { id: 'projects',     label: 'Apparatus',  icon: FolderGit2 },
-  { id: 'research',     label: 'Treatise',   icon: BookOpen },
-  { id: 'experience',   label: 'Chronicle',  icon: GraduationCap },
-  { id: 'skills',       label: 'Craft',      icon: Wrench },
-  { id: 'activity',     label: 'Ledger',     icon: Terminal },
-  { id: 'blog',         label: 'Dispatches', icon: Newspaper },
-  { id: 'achievements', label: 'Accolades',  icon: Award },
-  { id: 'contact',      label: 'Post',       icon: Mail },
+  { id: 'hero',         label: 'Home',         icon: Compass },
+  { id: 'about',        label: 'About',        icon: User },
+  { id: 'projects',     label: 'Projects',     icon: FolderGit2 },
+  { id: 'research',     label: 'Research',     icon: BookOpen },
+  { id: 'skills',       label: 'Skills',       icon: Wrench },
+  { id: 'experience',   label: 'Experience',   icon: GraduationCap },
+  { id: 'activity',     label: 'Activity',     icon: Terminal },
+  { id: 'blog',         label: 'Blog',         icon: Newspaper },
+  { id: 'achievements', label: 'Awards',       icon: Award },
+  { id: 'contact',      label: 'Contact',      icon: Mail },
 ];
 
 export default function MobileNav() {

@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-import { FolderGit2, ArrowRight, ExternalLink, Cpu, ShieldCheck, TrendingUp, Layers, Terminal, FileCode, Check } from 'lucide-react';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { FolderGit2, ArrowRight, ExternalLink, Cpu, ShieldCheck, TrendingUp, Layers, Terminal, FileCode, Check, MoveHorizontal } from 'lucide-react';
 import { GithubIcon } from '@/components/Icons';
 import { playSwitchSound } from '@/lib/sound';
 import GlassSurface, { GlassLens } from '@/components/GlassSurface';
+import LiquidDrag from '@/components/LiquidDrag';
 
 const VIEW_MODES = [
   { id: 'folio', label: 'Folio' },
@@ -171,6 +172,12 @@ const PROJECTS = [
 ];
 
 export default function Projects() {
+  // Active exhibit in the LiquidDrag showcase
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [showAll, setShowAll] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+  const liquidRef = useRef(null);
+
   // Track active tactile tab for each project: 'folio' | 'blueprint' | 'ascii'
   const [viewModes, setViewModes] = useState({
     prism: 'folio',
@@ -178,10 +185,86 @@ export default function Projects() {
     'sports-predictor': 'folio',
   });
 
+  // Sync LiquidDrag gallery backdrop tones with Daylight / Midnight theme
+  useEffect(() => {
+    const syncTheme = () => {
+      setIsDark(document.documentElement.dataset.theme === 'dark');
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const liquidItems = useMemo(
+    () =>
+      isDark
+        ? [
+            {
+              title: 'PRISM',
+              image: '/images/prism.png',
+              background: '#193135',
+              color: '#DDF0F0',
+              imageScale: 1.04,
+              alt: 'Offline Conversational Intelligence on Raspberry Pi',
+            },
+            {
+              title: 'MANAKSETU',
+              image: '/images/manaksetu.png',
+              background: '#35221A',
+              color: '#F5E1D2',
+              imageScale: 1.04,
+              alt: 'Automated Legal Metrology Compliance Inspection Platform',
+            },
+            {
+              title: 'Sports Predictor',
+              image: '/images/sports_predictor.png',
+              background: '#23291F',
+              color: '#E5EAD9',
+              imageScale: 1.04,
+              alt: 'Multivariate Forecasting Almanac for Match Outcomes',
+            },
+          ]
+        : [
+            {
+              title: 'PRISM',
+              image: '/images/prism.png',
+              background: '#C3DCDC',
+              color: '#132D30',
+              imageScale: 1.04,
+              alt: 'Offline Conversational Intelligence on Raspberry Pi',
+            },
+            {
+              title: 'MANAKSETU',
+              image: '/images/manaksetu.png',
+              background: '#EED4BE',
+              color: '#341D12',
+              imageScale: 1.04,
+              alt: 'Automated Legal Metrology Compliance Inspection Platform',
+            },
+            {
+              title: 'Sports Predictor',
+              image: '/images/sports_predictor.png',
+              background: '#D7DCC6',
+              color: '#202617',
+              imageScale: 1.04,
+              alt: 'Multivariate Forecasting Almanac for Match Outcomes',
+            },
+          ],
+    [isDark]
+  );
+
   const setProjectView = (id, mode) => {
     playSwitchSound();
     setViewModes((prev) => ({ ...prev, [id]: mode }));
   };
+
+  const visibleProjects = showAll
+    ? PROJECTS.map((project, idx) => ({ project, idx }))
+    : [{ project: PROJECTS[activeIdx] || PROJECTS[0], idx: activeIdx }];
 
   return (
     <section id="projects" className="content-section">
@@ -196,7 +279,7 @@ export default function Projects() {
             <span>Featured Works</span>
           </h2>
           <p className="editorial-section-sub">
-            A curated portfolio of working prototypes, deployed systems, and architectural experiments.
+            Drag across the liquid glass stage to transition between working prototypes and inspect each dossier below.
           </p>
         </div>
 
@@ -211,9 +294,84 @@ export default function Projects() {
         </a>
       </div>
 
-      {/* Projects Stack */}
+      {/* LiquidDrag Interactive Showcase Stage */}
+      <div className="journal-card p-2.5 sm:p-3.5 mb-8">
+        <div className="relative h-[300px] sm:h-[400px] md:h-[460px] w-full rounded-[14px] overflow-hidden border border-[var(--glass-border)]">
+          <LiquidDrag
+            ref={liquidRef}
+            items={liquidItems}
+            initialIndex={0}
+            duration={0.85}
+            dragSensitivity={1}
+            distortion={1}
+            dispersion={1}
+            shine={1}
+            titleSize={0.94}
+            imageSize={1}
+            rotateImages={false}
+            fontFamily="Plus Jakarta Sans, Helvetica Neue, Arial, sans-serif"
+            fontWeight={600}
+            maxDpr={2}
+            draggable
+            keyboard
+            showArrows
+            loop
+            ariaLabel="Featured works interactive liquid showcase"
+            onIndexChange={(nextIdx) => {
+              setActiveIdx(nextIdx);
+              playSwitchSound();
+            }}
+          />
+        </div>
+
+        {/* Exhibit Selector Strip & Interaction Hint */}
+        <div className="pt-3 px-1.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {PROJECTS.map((project, idx) => {
+              const isSelected = activeIdx === idx;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => {
+                    if (activeIdx !== idx) {
+                      liquidRef.current?.goTo(idx);
+                    }
+                  }}
+                  className={`px-3 py-1 rounded-full font-poster text-[0.72rem] uppercase tracking-[0.12em] border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[var(--ink)] text-[var(--bg-surface)] border-[var(--ink)] font-bold shadow-sm'
+                      : 'bg-transparent text-[var(--ink-light)] border-[var(--glass-border)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  0{idx + 1} · {project.title}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-3 text-[0.68rem] font-mono text-[var(--ink-faint)]">
+            <span className="hidden sm:inline-flex items-center gap-1.5">
+              <MoveHorizontal size={13} className="text-[var(--vintage-teal)]" />
+              <span>DRAG OR ← → TO WIPE</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                playSwitchSound();
+                setShowAll((prev) => !prev);
+              }}
+              className="px-2.5 py-1 rounded-full border border-[var(--glass-border)] text-[var(--ink-light)] hover:text-[var(--ink)] hover:border-[var(--ink)] font-poster text-[0.68rem] uppercase tracking-[0.12em] transition-colors cursor-pointer"
+            >
+              {showAll ? 'Focus Active' : 'Expand All 3'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Synced Project Dossier Card(s) */}
       <div className="space-y-10">
-        {PROJECTS.map((project, idx) => {
+        {visibleProjects.map(({ project, idx }) => {
           const currentMode = viewModes[project.id] || 'folio';
 
           return (

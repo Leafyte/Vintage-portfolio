@@ -1,6 +1,6 @@
 'use client';
 
-import { Briefcase, GraduationCap, ArrowRight, Calendar, MapPin, Award } from 'lucide-react';
+import { Briefcase, GraduationCap } from 'lucide-react';
 import SkeletonImage from '@/components/SkeletonImage';
 
 export default function ExperienceEducation() {

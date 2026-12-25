@@ -2,8 +2,8 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { getAnswer } from '@/lib/qa';
-import { Terminal, Send, Search, Sparkles, HelpCircle, Activity } from 'lucide-react';
-import { playSwitchSound, playKeySound } from '@/lib/sound';
+import { Terminal, Send } from 'lucide-react';
+import { playSwitchSound } from '@/lib/sound';
 
 const CHIPS = [
   { label: 'Research Paper', question: 'Tell me about your research paper', plate: 'ICIDTSM 2026' },

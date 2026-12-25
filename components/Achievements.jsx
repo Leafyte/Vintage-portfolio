@@ -1,6 +1,6 @@
 'use client';
 
-import { Award, Trophy, Star, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Award } from 'lucide-react';
 
 const ACHIEVEMENTS = [
   {

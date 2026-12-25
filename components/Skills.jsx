@@ -1,6 +1,6 @@
 'use client';
 
-import { Wrench, Sparkles, Code2, Cpu, Database, Terminal } from 'lucide-react';
+import { Code2, Cpu, Database, Terminal } from 'lucide-react';
 
 const SKILL_DIVISIONS = [
   {

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, MapPin, GraduationCap, Briefcase, Mail, FileText, Compass, ExternalLink } from 'lucide-react';
+import { ArrowRight, MapPin, GraduationCap, Briefcase, Mail, FileText, ExternalLink } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, XIcon, LeetcodeIcon } from '@/components/Icons';
 import SkeletonImage from '@/components/SkeletonImage';
 
@@ -31,7 +31,7 @@ export default function About() {
       {/* Journal Page Main Folio Card */}
       <div className="journal-card corner-brackets p-6 sm:p-8 bg-[var(--bg-card)]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           {/* Left Column: Portrait & Architectural Sketch Doublet */}
           <div className="lg:col-span-5 space-y-6">
             {/* Karthik Portrait in Antique Engraving Frame */}
@@ -46,12 +46,12 @@ export default function About() {
                   height={340}
                 />
                 <div className="absolute top-2 left-2 bg-[var(--ink)] text-[var(--bg-surface)] px-2 py-0.5 text-[0.62rem] font-mono uppercase tracking-widest">
-                  FIG. 2 · PORTRAIT
+                  At a Hackathon
                 </div>
               </div>
               <div className="mt-2 text-center">
                 <span className="font-poster text-[0.75rem] uppercase tracking-[0.18em] text-[var(--ink)]">
-                  KARTHIK M. &nbsp;·&nbsp; MYSURU, 2026
+                  KARTHIK M(me,myself & I)
                 </span>
               </div>
             </div>
@@ -66,7 +66,7 @@ export default function About() {
                   className="w-full h-full object-cover filter contrast-[1.05]"
                 />
                 <div className="absolute bottom-1 right-2 bg-[var(--bg-card)]/90 px-1.5 py-0.5 border border-[var(--ink)] text-[0.6rem] font-mono text-[var(--ink)]">
-                  SKETCH NO. 13
+                  SKETCH VINTAGE
                 </div>
               </div>
               <div className="mt-1.5 flex items-center justify-between text-[0.68rem] font-editorial-body italic text-[var(--ink-light)]">

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, ArrowRight, Copy, Check, FileText, Send, Sparkles, MapPin, Clock } from 'lucide-react';
+import { Mail, ArrowRight, Copy, Check, FileText, MapPin, Clock } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, LeetcodeIcon } from '@/components/Icons';
 
 const EMAIL = 'karthikm12790@gmail.com';

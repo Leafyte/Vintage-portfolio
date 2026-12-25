@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, FileText, ExternalLink, ArrowRight, Cpu, Database, Activity, CheckCircle2 } from 'lucide-react';
+import { FileText, ExternalLink, ArrowRight, Cpu, Activity } from 'lucide-react';
 import SkeletonImage from '@/components/SkeletonImage';
 
 export default function Research() {

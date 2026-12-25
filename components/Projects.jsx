@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FolderGit2, ArrowRight, ExternalLink, Cpu, ShieldCheck, TrendingUp, Layers, Terminal, FileCode, Check } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { GithubIcon } from '@/components/Icons';
 import { playSwitchSound } from '@/lib/sound';
 import SkeletonImage from '@/components/SkeletonImage';

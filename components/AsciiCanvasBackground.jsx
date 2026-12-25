@@ -1,77 +1,54 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { SCENES, STYLES, getAsciiConfig, subscribeAsciiConfig } from '@/lib/asciiState';
+import { useEffect, useRef } from 'react';
 
-const GLYPHS = [' ', '·', ':', '-', '=', '+', '*', '%', '#', '@', '█'];
+const MOSAIC_IMAGE = '/images/vintage/classical_ruins_ascii.webp';
+const MOSAIC_OPACITY = 0.44;
 
 export default function AsciiCanvasBackground() {
   const canvasRef = useRef(null);
-  const [config, setConfig] = useState(getAsciiConfig);
-
-  // Mouse tracking & ripple states
   const mouseRef = useRef({ x: -1000, y: -1000, targetX: -1000, targetY: -1000, radius: 180 });
   const ripplesRef = useRef([]);
-  const imageCacheRef = useRef(new Map());
+  const imageRef = useRef(null);
   const animationFrameRef = useRef(null);
   const particlesRef = useRef([]);
 
-  // Subscribe to config changes from SidebarClient
-  useEffect(() => {
-    setConfig(getAsciiConfig());
-    const unsub = subscribeAsciiConfig((newConfig) => {
-      setConfig({ ...newConfig });
-    });
-    return unsub;
-  }, []);
-
-  // Initialize particles for falling snow / leaves
+  // Initialize subtle floating dust particles
   useEffect(() => {
     particlesRef.current = Array.from({ length: 65 }, () => ({
       x: Math.random() * 1200,
       y: Math.random() * 800,
       speedY: 0.4 + Math.random() * 0.8,
       speedX: (Math.random() - 0.5) * 0.4,
-      size: 1 + Math.random() * 2,
       phase: Math.random() * Math.PI * 2,
-      char: Math.random() > 0.5 ? '•' : '❄',
     }));
   }, []);
 
-  // Preload images into memory
+  // Preload Vivid Mosaic source texture
   useEffect(() => {
-    SCENES.forEach((scene) => {
-      if (!imageCacheRef.current.has(scene.id)) {
-        const img = new Image();
-        img.src = scene.image;
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          const sampleCanvas = document.createElement('canvas');
-          const sampleW = 128;
-          const sampleH = Math.round(128 * (img.height / img.width));
-          sampleCanvas.width = sampleW;
-          sampleCanvas.height = sampleH;
-          const ctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
-          if (ctx) {
-            ctx.drawImage(img, 0, 0, sampleW, sampleH);
-            try {
-              const imgData = ctx.getImageData(0, 0, sampleW, sampleH);
-              imageCacheRef.current.set(scene.id, {
-                img,
-                data: imgData.data,
-                width: sampleW,
-                height: sampleH,
-              });
-            } catch (e) {
-              imageCacheRef.current.set(scene.id, { img, width: sampleW, height: sampleH });
-            }
-          }
-        };
+    const img = new Image();
+    img.src = MOSAIC_IMAGE;
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const sampleCanvas = document.createElement('canvas');
+      const sampleW = 128;
+      const sampleH = Math.round(128 * (img.height / img.width));
+      sampleCanvas.width = sampleW;
+      sampleCanvas.height = sampleH;
+      const ctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, sampleW, sampleH);
+        try {
+          const imgData = ctx.getImageData(0, 0, sampleW, sampleH);
+          imageRef.current = { data: imgData.data, width: sampleW, height: sampleH };
+        } catch {
+          imageRef.current = { width: sampleW, height: sampleH };
+        }
       }
-    });
+    };
   }, []);
 
-  // Mouse interaction handlers
+  // Mouse and click ripple listeners
   useEffect(() => {
     const handleMouseMove = (e) => {
       mouseRef.current.targetX = e.clientX;
@@ -98,7 +75,7 @@ export default function AsciiCanvasBackground() {
     };
   }, []);
 
-  // Main Canvas Rendering Loop
+  // Main Vivid Mosaic Rendering Loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -106,7 +83,6 @@ export default function AsciiCanvasBackground() {
     if (!ctx) return;
 
     let time = 0;
-    const { scene: activeScene, style: activeStyle, opacity: opacityLevel } = config;
 
     const render = () => {
       time += 0.015;
@@ -138,18 +114,15 @@ export default function AsciiCanvasBackground() {
         }
       }
 
-      const cached = imageCacheRef.current.get(activeScene);
+      const cached = imageRef.current;
       const cellPx = 14;
       const cols = Math.ceil(width / cellPx);
       const rows = Math.ceil(height / cellPx);
-
-      ctx.font = '11px "Space Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
       const mouseX = mouseRef.current.x;
       const mouseY = mouseRef.current.y;
       const mouseRadius = mouseRef.current.radius;
+      const gap = 1.2;
+      const tileSize = cellPx - gap;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -158,7 +131,9 @@ export default function AsciiCanvasBackground() {
           const u = c / cols;
           const v = r / rows;
 
-          let red = 40, green = 111, blue = 112;
+          let red = 40;
+          let green = 111;
+          let blue = 112;
 
           if (cached && cached.data) {
             const smpX = Math.min(Math.floor(u * cached.width), cached.width - 1);
@@ -176,10 +151,7 @@ export default function AsciiCanvasBackground() {
 
           const lum = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
           const distToMouse = Math.hypot(x + cellPx / 2 - mouseX, y + cellPx / 2 - mouseY);
-          let mouseInfluence = 0;
-          if (distToMouse < mouseRadius) {
-            mouseInfluence = Math.pow(1 - distToMouse / mouseRadius, 2);
-          }
+          const mouseInfluence = distToMouse < mouseRadius ? Math.pow(1 - distToMouse / mouseRadius, 2) : 0;
 
           let rippleInfluence = 0;
           for (const rip of ripplesRef.current) {
@@ -190,58 +162,34 @@ export default function AsciiCanvasBackground() {
             }
           }
 
-          const baseAlpha = opacityLevel * (0.35 + lum * 0.65);
+          const baseAlpha = MOSAIC_OPACITY * (0.35 + lum * 0.65);
           const totalAlpha = Math.min(0.9, baseAlpha + mouseInfluence * 0.45 + rippleInfluence * 0.4);
-
           const dispX = Math.sin(time * 2 + v * 8) * (1 + mouseInfluence * 4);
           const dispY = Math.cos(time * 1.5 + u * 8) * (1 + mouseInfluence * 4);
-          const drawX = x + cellPx / 2 + dispX;
-          const drawY = y + cellPx / 2 + dispY;
 
           const rColor = Math.min(255, Math.floor(red + mouseInfluence * 40));
           const gColor = Math.min(255, Math.floor(green + mouseInfluence * 40));
           const bColor = Math.min(255, Math.floor(blue + mouseInfluence * 40));
 
-          if (activeStyle === 'mosaic') {
-            const gap = 1.2;
-            const tileSize = cellPx - gap;
-            ctx.fillStyle = `rgba(${rColor}, ${gColor}, ${bColor}, ${totalAlpha})`;
-            ctx.fillRect(x + gap / 2 + dispX, y + gap / 2 + dispY, tileSize, tileSize);
+          ctx.fillStyle = `rgba(${rColor}, ${gColor}, ${bColor}, ${totalAlpha})`;
+          ctx.fillRect(x + gap / 2 + dispX, y + gap / 2 + dispY, tileSize, tileSize);
 
-            if (mouseInfluence > 0.3 || lum > 0.7) {
-              ctx.fillStyle = `rgba(255, 255, 255, ${mouseInfluence * 0.3 + lum * 0.15})`;
-              ctx.fillRect(x + gap / 2 + dispX + 1, y + gap / 2 + dispY + 1, tileSize - 2, 1.5);
-            }
-          } else if (activeStyle === 'stipple') {
-            const dotRadius = Math.max(1, (cellPx / 2.2) * (0.3 + lum * 0.7) * (1 + mouseInfluence * 0.4));
-            ctx.beginPath();
-            ctx.arc(drawX, drawY, dotRadius, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${rColor}, ${gColor}, ${bColor}, ${totalAlpha})`;
-            ctx.fill();
-          } else {
-            const glyphIdx = Math.min(GLYPHS.length - 1, Math.floor(lum * GLYPHS.length));
-            const char = GLYPHS[glyphIdx];
-            ctx.fillStyle = `rgba(${rColor}, ${gColor}, ${bColor}, ${totalAlpha * 1.2})`;
-            ctx.fillText(char, drawX, drawY);
+          if (mouseInfluence > 0.3 || lum > 0.7) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${mouseInfluence * 0.3 + lum * 0.15})`;
+            ctx.fillRect(x + gap / 2 + dispX + 1, y + gap / 2 + dispY + 1, tileSize - 2, 1.5);
           }
         }
       }
 
+      ctx.font = '10px monospace';
+      ctx.fillStyle = `rgba(185, 91, 55, ${0.45 * MOSAIC_OPACITY})`;
       for (const p of particlesRef.current) {
         p.y += p.speedY;
         p.x += p.speedX + Math.sin(time + p.phase) * 0.3;
         if (p.y > height) p.y = -10;
         if (p.x > width) p.x = 0;
         if (p.x < 0) p.x = width;
-
-        ctx.font = '10px monospace';
-        if (activeScene === 'aurora') {
-          ctx.fillStyle = `rgba(230, 245, 255, ${0.45 * opacityLevel})`;
-          ctx.fillText('❄', p.x, p.y);
-        } else {
-          ctx.fillStyle = `rgba(185, 91, 55, ${0.45 * opacityLevel})`;
-          ctx.fillText('•', p.x, p.y);
-        }
+        ctx.fillText('•', p.x, p.y);
       }
 
       ctx.restore();
@@ -249,13 +197,12 @@ export default function AsciiCanvasBackground() {
     };
 
     render();
-
     return () => {
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, [config]);
+  }, []);
 
   return (
     <canvas

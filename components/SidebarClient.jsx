@@ -139,7 +139,7 @@ export default function SidebarClient() {
           {/* Vertical ruled guideline (only in expanded mode) */}
           {!isCollapsed && (
             <div
-              className="absolute left-[13px] top-2 bottom-2 w-[1px] bg-[var(--ink-rule)] pointer-events-none"
+              className="absolute left-[23.5px] top-3 bottom-3 w-[1px] bg-[var(--ink-rule)] pointer-events-none"
               aria-hidden="true"
             />
           )}
@@ -154,7 +154,7 @@ export default function SidebarClient() {
                   key={id}
                   href={`#${id}`}
                   onClick={playSwitchSound}
-                  className={`w-9 h-9 mx-auto flex items-center justify-center font-mono text-[0.68rem] rounded-full border transition-all ${
+                  className={`w-9 h-9 mx-auto flex items-center justify-center font-mono text-[0.62rem] tracking-[-0.04em] leading-none rounded-full border transition-all ${
                     isActive
                       ? 'bg-[var(--vintage-teal)] text-white border-[var(--vintage-teal)] font-bold shadow-[2px_2px_0_var(--ink)] scale-110'
                       : 'bg-[var(--bg-card)] text-[var(--ink-faint)] border-[var(--ink-rule)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
@@ -173,15 +173,15 @@ export default function SidebarClient() {
                 key={id}
                 href={`#${id}`}
                 onClick={playSwitchSound}
-                className={`group flex items-center gap-2.5 px-2 py-1.5 text-xs transition-all duration-150 relative rounded-sm ${
+                className={`group flex items-center gap-2.5 px-2 py-1.5 text-xs border-l-2 transition-all duration-150 relative rounded-sm ${
                   isActive
-                    ? 'text-[var(--ink)] font-semibold bg-[rgba(40,111,112,0.12)] border-l-2 border-[var(--vintage-teal)] shadow-sm'
-                    : 'text-[var(--ink-light)] hover:text-[var(--ink)] hover:bg-[rgba(37,45,53,0.04)]'
+                    ? 'text-[var(--ink)] font-semibold bg-[rgba(40,111,112,0.12)] border-[var(--vintage-teal)] shadow-sm'
+                    : 'text-[var(--ink-light)] border-transparent hover:text-[var(--ink)] hover:bg-[rgba(37,45,53,0.04)]'
                 }`}
                 aria-current={isActive ? 'location' : undefined}
               >
                 <span
-                  className={`w-5 h-5 flex items-center justify-center font-mono text-[0.62rem] rounded-full border transition-colors ${
+                  className={`w-7 h-7 flex-shrink-0 flex items-center justify-center font-mono text-[0.55rem] tracking-[-0.04em] leading-none rounded-full border transition-colors ${
                     isActive
                       ? 'bg-[var(--vintage-teal)] text-white border-[var(--vintage-teal)]'
                       : 'bg-[var(--bg-card)] text-[var(--ink-faint)] border-[var(--ink-rule)] group-hover:border-[var(--ink)] group-hover:text-[var(--ink)]'

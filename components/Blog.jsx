@@ -1,6 +1,6 @@
 'use client';
 
-import { Newspaper, ArrowRight, Clock, Calendar, ExternalLink } from 'lucide-react';
+import { ArrowRight, Clock } from 'lucide-react';
 
 const POSTS = [
   {

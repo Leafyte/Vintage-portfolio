@@ -4,6 +4,7 @@ import SidebarClient from '@/components/SidebarClient';
 import MobileNav from '@/components/MobileNav';
 import AsciiCanvasBackground from '@/components/AsciiCanvasBackground';
 import VintagePreloader from '@/components/VintagePreloader';
+import Ribbons from '@/components/Ribbons';
 
 const felipa = localFont({
   src: '../Felipa/Felipa-Regular.ttf',
@@ -47,6 +48,33 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
+        {/* SVG Filter for Organic Hand-Torn Ragged Paper Edges */}
+        <svg
+          aria-hidden="true"
+          width="0"
+          height="0"
+          style={{ position: 'absolute', width: 0, height: 0, pointerEvents: 'none' }}
+        >
+          <defs>
+            <filter id="ragged-paper-edge" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.032"
+                numOctaves="4"
+                seed="7"
+                result="noise"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="noise"
+                scale="8"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          </defs>
+        </svg>
+
         <a className="skip-link" href="#hero">
           Skip to main content
         </a>
@@ -69,6 +97,27 @@ export default function RootLayout({ children }) {
 
         {/* Mobile bottom pocket ledger nav */}
         <MobileNav />
+
+        {/* Interactive Ribbons Cursor Animation Overlay */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            pointerEvents: 'none',
+            zIndex: 60,
+            overflow: 'hidden',
+          }}
+        >
+          <Ribbons
+            colors={['#286F70', '#DFCEB0', '#B95B37']}
+            thickness={15}
+            length={1.6}
+            spread={10}
+            stiffness={0.7}
+            bounce={0.4}
+          />
+        </div>
       </body>
     </html>
   );

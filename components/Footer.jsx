@@ -46,7 +46,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="mt-16 pt-8 pb-12 border-t-2 border-double border-[var(--ink)] text-center space-y-4">
+    <footer className="mt-16 ragged-paper-sheet px-6 py-8 border-t-2 border-double border-[var(--ink)] text-center space-y-4">
       {/* Colophon & Imprint */}
       <div className="font-editorial-body text-base italic text-[var(--ink-light)]">
         &ldquo;Set in Felipa, Oswald, Plus Jakarta Sans, and Space Mono on Warm Parchment.&rdquo;

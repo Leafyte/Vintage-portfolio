@@ -237,21 +237,164 @@ body {
   font-family: var(--font-mono);
 }
 
-/* Section Header Typography */
+/* =========================================================
+   RAGGED / CREASED PAPER BACKGROUND PATCHES
+   Organic hand-torn deckle edges + subtle fold creases
+   ========================================================= */
+.ragged-paper-sheet {
+  position: relative;
+  z-index: 1;
+}
+
+.ragged-paper-sheet::before {
+  content: '';
+  position: absolute;
+  inset: -14px -18px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #f4f0e8;
+  background-image:
+    /* Subtle diagonal paper fold creases */
+    linear-gradient(
+      128deg,
+      transparent 0%,
+      transparent 38%,
+      rgba(37, 45, 53, 0.045) 43%,
+      rgba(255, 255, 255, 0.52) 44.5%,
+      transparent 50%
+    ),
+    linear-gradient(
+      36deg,
+      transparent 0%,
+      transparent 60%,
+      rgba(37, 45, 53, 0.04) 64%,
+      rgba(255, 255, 255, 0.42) 65.5%,
+      transparent 72%
+    ),
+    /* Warm rag-paper edge tone & fiber grain */
+    radial-gradient(ellipse at 30% 25%, rgba(255, 252, 245, 0.7) 0%, rgba(235, 226, 208, 0.45) 100%),
+    radial-gradient(rgba(37, 45, 53, 0.09) 0.6px, transparent 0.6px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 14px 14px;
+  filter: url(#ragged-paper-edge) drop-shadow(0 6px 14px rgba(37, 45, 53, 0.16)) drop-shadow(0 1px 3px rgba(37, 45, 53, 0.1));
+}
+
+[data-theme='dark'] .ragged-paper-sheet::before {
+  background-color: #232b33;
+  background-image:
+    linear-gradient(
+      128deg,
+      transparent 0%,
+      transparent 38%,
+      rgba(0, 0, 0, 0.24) 43%,
+      rgba(255, 255, 255, 0.06) 44.5%,
+      transparent 50%
+    ),
+    linear-gradient(
+      36deg,
+      transparent 0%,
+      transparent 60%,
+      rgba(0, 0, 0, 0.2) 64%,
+      rgba(255, 255, 255, 0.05) 65.5%,
+      transparent 72%
+    ),
+    radial-gradient(ellipse at 30% 25%, rgba(52, 62, 72, 0.55) 0%, rgba(24, 30, 36, 0.4) 100%),
+    radial-gradient(rgba(243, 235, 221, 0.07) 0.6px, transparent 0.6px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 14px 14px;
+  filter: url(#ragged-paper-edge) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+}
+
+.ragged-paper-strip {
+  position: relative;
+  z-index: 1;
+}
+
+.ragged-paper-strip::before {
+  content: '';
+  position: absolute;
+  inset: -6px -12px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #f4f0e8;
+  background-image:
+    linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(37, 45, 53, 0.035) 48%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 56%
+    ),
+    radial-gradient(rgba(37, 45, 53, 0.08) 0.5px, transparent 0.5px);
+  background-size: 100% 100%, 14px 14px;
+  filter: url(#ragged-paper-edge) drop-shadow(0 3px 8px rgba(37, 45, 53, 0.13));
+}
+
+[data-theme='dark'] .ragged-paper-strip::before {
+  background-color: #232b33;
+  background-image:
+    linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.22) 48%,
+      rgba(255, 255, 255, 0.05) 50%,
+      transparent 56%
+    ),
+    radial-gradient(rgba(243, 235, 221, 0.06) 0.5px, transparent 0.5px);
+  background-size: 100% 100%, 14px 14px;
+  filter: url(#ragged-paper-edge) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+}
+
+/* Section Header Typography — Ragged Paper Strip Backing */
 .editorial-section-header {
   margin-bottom: 28px;
   position: relative;
+  z-index: 1;
   border-bottom: var(--border-ink);
-  padding-bottom: 12px;
+  padding: 14px 18px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+.editorial-section-header::before {
+  content: '';
+  position: absolute;
+  inset: -6px -10px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #f4f0e8;
+  background-image:
+    linear-gradient(
+      125deg,
+      transparent 0%,
+      rgba(37, 45, 53, 0.04) 44%,
+      rgba(255, 255, 255, 0.48) 46%,
+      transparent 54%
+    ),
+    radial-gradient(rgba(37, 45, 53, 0.08) 0.5px, transparent 0.5px);
+  background-size: 100% 100%, 14px 14px;
+  filter: url(#ragged-paper-edge) drop-shadow(0 4px 10px rgba(37, 45, 53, 0.14));
+}
+
+[data-theme='dark'] .editorial-section-header::before {
+  background-color: #232b33;
+  background-image:
+    linear-gradient(
+      125deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.22) 44%,
+      rgba(255, 255, 255, 0.05) 46%,
+      transparent 54%
+    ),
+    radial-gradient(rgba(243, 235, 221, 0.06) 0.5px, transparent 0.5px);
+  background-size: 100% 100%, 14px 14px;
+  filter: url(#ragged-paper-edge) drop-shadow(0 5px 14px rgba(0, 0, 0, 0.42));
 }
 
 @media (min-width: 640px) {
   .editorial-section-header {
     flex-direction: row;
     align-items: flex-end;
+    padding: 16px 22px 14px;
   }
 }
 
@@ -395,16 +538,6 @@ body {
   border-color: var(--vintage-olive);
 }
 
-.plate-badge-indigo {
-  color: var(--vintage-indigo);
-  border-color: var(--vintage-indigo);
-}
-
-.plate-badge-terracotta {
-  color: var(--vintage-terracotta);
-  border-color: var(--vintage-terracotta);
-}
-
 /* Handwritten margin note */
 .handwritten-annotation {
   font-family: var(--font-handwriting);
@@ -471,28 +604,6 @@ body {
   color: #FFFFFF;
 }
 
-/* Vintage Stamp Seal */
-.vintage-stamp-seal {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 2px dashed var(--vintage-terracotta);
-  border-radius: 50%;
-  width: 90px;
-  height: 90px;
-  text-align: center;
-  padding: 6px;
-  color: var(--vintage-terracotta);
-  font-family: var(--font-poster);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  transform: rotate(-6deg);
-  user-select: none;
-  background-color: rgba(166, 92, 72, 0.05);
-  flex-shrink: 0;
-}
-
 /* Watercolor pigment bleed frame */
 .watercolor-wash-overlay {
   position: relative;
@@ -514,40 +625,6 @@ body {
 [data-theme='dark'] .watercolor-wash-overlay::before {
   mix-blend-mode: screen;
   opacity: 0.35;
-}
-
-/* Engraving Fleuron Divider */
-.fleuron-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin: 48px 0;
-  color: var(--ink-faint);
-}
-.fleuron-divider::before,
-.fleuron-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--ink-rule), transparent);
-}
-
-/* Hand-drawn underline */
-.hand-drawn-underline {
-  position: relative;
-  display: inline-block;
-}
-.hand-drawn-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -3px;
-  width: 100%;
-  height: 3px;
-  background: currentColor;
-  clip-path: polygon(0% 40%, 15% 90%, 35% 30%, 65% 85%, 85% 25%, 100% 70%, 100% 100%, 0% 100%);
-  opacity: 0.8;
 }
 
 /* =========================================================

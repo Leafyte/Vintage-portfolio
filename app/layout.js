@@ -1,8 +1,17 @@
 import './globals.css';
+import localFont from 'next/font/local';
 import SidebarClient from '@/components/SidebarClient';
 import MobileNav from '@/components/MobileNav';
 import AsciiCanvasBackground from '@/components/AsciiCanvasBackground';
 import VintagePreloader from '@/components/VintagePreloader';
+
+const felipa = localFont({
+  src: '../Felipa/Felipa-Regular.ttf',
+  weight: '400',
+  style: 'normal',
+  variable: '--font-felipa',
+  display: 'swap',
+});
 
 export const viewport = {
   width: 'device-width',
@@ -26,7 +35,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="light">
+    <html lang="en" data-theme="light" className={felipa.variable}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

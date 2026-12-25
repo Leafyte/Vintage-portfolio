@@ -45,11 +45,11 @@
   --shadow-paper: 0 4px 20px rgba(37, 45, 53, 0.08), 0 1px 3px rgba(37, 45, 53, 0.06);
 
   /* Typography Stacks */
-  --font-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
-  --font-cormorant: 'Cormorant Garamond', Georgia, serif;
+  --font-serif: var(--font-felipa), 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --font-cormorant: var(--font-felipa), 'Cormorant Garamond', Georgia, serif;
   --font-poster: 'Oswald', -apple-system, sans-serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-handwriting: 'Caveat', cursive;
+  --font-handwriting: var(--font-felipa), 'Caveat', cursive;
   --font-mono: 'Space Mono', monospace;
 
   /* Paper Grain Data URI (subtle noise pattern) */

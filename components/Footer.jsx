@@ -49,7 +49,7 @@ export default function Footer() {
     <footer className="mt-16 pt-8 pb-12 border-t-2 border-double border-[var(--ink)] text-center space-y-4">
       {/* Colophon & Imprint */}
       <div className="font-editorial-body text-base italic text-[var(--ink-light)]">
-        &ldquo;Set in Playfair Display, Cormorant Garamond, Oswald, and Space Mono on Warm Parchment.&rdquo;
+        &ldquo;Set in Felipa, Oswald, Plus Jakarta Sans, and Space Mono on Warm Parchment.&rdquo;
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-poster tracking-[0.16em] uppercase text-[var(--ink)]">

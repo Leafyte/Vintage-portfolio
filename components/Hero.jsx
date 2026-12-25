@@ -122,21 +122,6 @@ export default function Hero() {
               </span>
             </div>
 
-            {/* Stamp Seal on Corner */}
-            <div className="absolute -top-6 -right-4 z-20 hidden sm:flex">
-              <div className="vintage-stamp-seal shadow-md bg-[var(--bg-card)]">
-                <span className="text-[0.55rem] font-bold text-[var(--vintage-terracotta)] leading-tight">
-                  APPROVED
-                </span>
-                <span className="text-[0.72rem] font-black text-[var(--vintage-terracotta)] my-0.5">
-                  MMXXVI
-                </span>
-                <span className="text-[0.48rem] text-[var(--ink-faint)]">
-                  MYSURU LABS
-                </span>
-              </div>
-            </div>
-
             {/* Illustrated Artwork Frame */}
             <div className="journal-card corner-brackets p-3 bg-[var(--bg-card)]">
               <div className="border border-[var(--ink)] p-2 bg-[var(--bg-card-alt)]">
@@ -157,19 +142,16 @@ export default function Hero() {
                       wrapperClassName="w-full h-full"
                       className="w-full h-full object-cover filter sepia-[0.25]"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-[var(--ink)]/80 text-[var(--bg-surface)] text-[0.55rem] font-mono text-center py-0.5">
-                      SKETCH NO. 4
-                    </div>
                   </div>
                 </div>
 
                 {/* Plate Caption Bar */}
                 <div className="pt-2.5 pb-1 px-1 flex items-center justify-between text-xs border-t border-[var(--ink-rule)] mt-2">
                   <span className="font-poster text-[0.72rem] tracking-[0.15em] uppercase text-[var(--ink)] font-semibold">
-                    PLATE I &nbsp;·&nbsp; TRANSLUCENT WASH &amp; INK
+                    VIEW I &nbsp;·&nbsp; TRANSLUCENT WASH &amp; INK
                   </span>
                   <span className="font-mono text-[0.68rem] text-[var(--vintage-orange)]">
-                    MYSURU SURVEY
+                    ART SURVIVES
                   </span>
                 </div>
               </div>

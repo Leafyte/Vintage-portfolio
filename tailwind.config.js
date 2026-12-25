@@ -39,11 +39,11 @@ module.exports = {
         },
       },
       fontFamily: {
-        serif: ['Playfair Display', 'Cormorant Garamond', 'Georgia', 'serif'],
-        display: ['Playfair Display', 'serif'],
+        serif: ['var(--font-felipa)', 'Playfair Display', 'Cormorant Garamond', 'Georgia', 'serif'],
+        display: ['var(--font-felipa)', 'Playfair Display', 'serif'],
         poster: ['Oswald', 'Impact', 'sans-serif'],
         sans: ['Plus Jakarta Sans', 'Inter', '-apple-system', 'sans-serif'],
-        handwriting: ['Caveat', 'cursive'],
+        handwriting: ['var(--font-felipa)', 'Caveat', 'cursive'],
         mono: ['Space Mono', 'JetBrains Mono', 'monospace'],
       },
       boxShadow: {

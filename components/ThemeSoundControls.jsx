@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Moon, Sun, Volume2, VolumeX, RotateCcw } from 'lucide-react';
 import { playSwitchSound, isSoundEnabled, setSoundEnabled } from '@/lib/sound';
+import { toggleThemeWithCircle } from '@/lib/theme';
 
 export default function ThemeControls({ compact = false }) {
   const [isDark, setIsDark] = useState(false);
@@ -16,14 +17,24 @@ export default function ThemeControls({ compact = false }) {
     setIsDark(dark);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     setSoundOn(isSoundEnabled());
+
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.dataset.theme === 'dark');
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
   }, []);
 
-  function toggleTheme() {
+  function toggleTheme(event) {
     const nextDark = !isDark;
-    setIsDark(nextDark);
-    document.documentElement.dataset.theme = nextDark ? 'dark' : 'light';
-    localStorage.setItem('portfolio-theme', nextDark ? 'dark' : 'light');
-    playSwitchSound();
+    toggleThemeWithCircle({
+      event,
+      nextDark,
+      onApply: (dark) => setIsDark(dark),
+    });
   }
 
   function toggleSound() {

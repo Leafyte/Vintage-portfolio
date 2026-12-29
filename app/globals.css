@@ -765,6 +765,46 @@ html.preloader-skipped #vintage-preloader-root {
 }
 
 /* =========================================================
+   CIRCULAR CLIP-PATH THEME TRANSITION ANIMATION
+   ========================================================= */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@keyframes themeCircleFallback {
+  0% {
+    clip-path: circle(0px at var(--clip-x) var(--clip-y));
+    opacity: 0.96;
+  }
+  55% {
+    clip-path: circle(var(--clip-r) at var(--clip-x) var(--clip-y));
+    opacity: 0.96;
+  }
+  100% {
+    clip-path: circle(var(--clip-r) at var(--clip-x) var(--clip-y));
+    opacity: 0;
+  }
+}
+
+.theme-clip-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  animation: themeCircleFallback 950ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* =========================================================
    REDUCED MOTION SUPPORT
    ========================================================= */
 @media (prefers-reduced-motion: reduce) {

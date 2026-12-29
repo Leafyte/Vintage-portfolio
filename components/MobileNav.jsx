@@ -2,9 +2,10 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { playSwitchSound } from '@/lib/sound';
+import { toggleThemeWithCircle } from '@/lib/theme';
 import {
   Compass, User, FolderGit2, BookOpen, GraduationCap,
-  Wrench, Terminal, Newspaper, Award, Mail,
+  Wrench, Terminal, Newspaper, Award, Mail, Sun, Moon,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -22,7 +23,19 @@ const NAV_ITEMS = [
 
 export default function MobileNav() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isDark, setIsDark] = useState(false);
   const itemRefs = useRef([]);
+
+  useEffect(() => {
+    const sync = () => setIsDark(document.documentElement.dataset.theme === 'dark');
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -61,6 +74,22 @@ export default function MobileNav() {
 
   return (
     <nav className="vintage-mobile-nav" aria-label="Pocket Table of Contents">
+      <button
+        type="button"
+        onClick={(e) =>
+          toggleThemeWithCircle({
+            event: e,
+            nextDark: !isDark,
+            onApply: (dark) => setIsDark(dark),
+          })
+        }
+        className="vintage-mobile-nav-item border-r border-[var(--ink-rule)] cursor-pointer bg-transparent"
+        aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+      >
+        {isDark ? <Sun size={16} strokeWidth={2} /> : <Moon size={16} strokeWidth={2} />}
+        <span className="mt-0.5">{isDark ? 'Light' : 'Dark'}</span>
+      </button>
       {NAV_ITEMS.map(({ id, label, icon: Icon }, idx) => {
         const isActive = activeIdx === idx;
         return (

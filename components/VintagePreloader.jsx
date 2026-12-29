@@ -326,8 +326,8 @@ export default function VintagePreloader() {
                     key={i}
                     x1="100"
                     y1="100"
-                    x2={100 + 90 * Math.cos((i * 15 * Math.PI) / 180)}
-                    y2={100 + 90 * Math.sin((i * 15 * Math.PI) / 180)}
+                    x2={(100 + 90 * Math.cos((i * 15 * Math.PI) / 180)).toFixed(2)}
+                    y2={(100 + 90 * Math.sin((i * 15 * Math.PI) / 180)).toFixed(2)}
                     stroke="#1C2E42"
                     strokeWidth="0.8"
                   />

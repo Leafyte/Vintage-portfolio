@@ -1,30 +1,38 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import ThemeControls from '@/components/ThemeSoundControls';
 import { playSwitchSound } from '@/lib/sound';
-import {
-  Compass, User, FolderGit2, BookOpen, GraduationCap,
-  Wrench, Terminal, Newspaper, Award, Mail,
-  PanelLeftClose, PanelLeftOpen,
-} from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { id: 'hero',         num: 'I',    label: 'Home',         sub: 'Overview',              icon: Compass },
-  { id: 'about',        num: 'II',   label: 'About',        sub: 'Bio & Details',         icon: User },
-  { id: 'projects',     num: 'III',  label: 'Projects',     sub: 'Featured Work',         icon: FolderGit2 },
-  { id: 'research',     num: 'IV',   label: 'Research',     sub: 'ICIDTSM 2026 Paper',    icon: BookOpen },
-  { id: 'skills',       num: 'V',    label: 'Skills',       sub: 'Technical Stack',       icon: Wrench },
-  { id: 'experience',   num: 'VI',   label: 'Experience',   sub: 'Work & Education',      icon: GraduationCap },
-  { id: 'activity',     num: 'VII',  label: 'Activity',     sub: 'GitHub & Q&A',          icon: Terminal },
-  { id: 'blog',         num: 'VIII', label: 'Blog',         sub: 'Articles & Essays',     icon: Newspaper },
-  { id: 'achievements', num: 'IX',   label: 'Achievements', sub: 'Awards & Honors',       icon: Award },
-  { id: 'contact',      num: 'X',    label: 'Contact',      sub: 'Get in Touch',          icon: Mail },
+  { id: 'hero',         num: 'I',    label: 'Home' },
+  { id: 'about',        num: 'II',   label: 'About' },
+  { id: 'projects',     num: 'III',  label: 'Projects' },
+  { id: 'research',     num: 'IV',   label: 'Research' },
+  { id: 'skills',       num: 'V',    label: 'Skills' },
+  { id: 'experience',   num: 'VI',   label: 'Experience' },
+  { id: 'activity',     num: 'VII',  label: 'Activity' },
+  { id: 'blog',         num: 'VIII', label: 'Blog' },
+  { id: 'achievements', num: 'IX',   label: 'Achievements' },
+  { id: 'contact',      num: 'X',    label: 'Contact' },
 ];
+
+const PROXIMITY_RADIUS = 100;
+const SMOOTHING_MS = 100;
+const smoothFalloff = (p) => p * p * (3 - 2 * p);
 
 export default function SidebarClient() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  // LineSidebar-style smooth rAF proximity hover animation refs
+  const navRef = useRef(null);
+  const itemRefs = useRef([]);
+  const targetsRef = useRef(NAV_ITEMS.map(() => 0));
+  const currentRef = useRef(NAV_ITEMS.map(() => 0));
+  const rafRef = useRef(null);
+  const lastRef = useRef(0);
 
   // Restore saved collapse state from localStorage
   useEffect(() => {
@@ -85,6 +93,71 @@ export default function SidebarClient() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Single rAF loop easing every item's --effect smoothly toward cursor proximity
+  const runFrame = useCallback((now) => {
+    const dt = Math.min((now - lastRef.current) / 1000, 0.05);
+    lastRef.current = now;
+    const tau = SMOOTHING_MS / 1000;
+    const k = 1 - Math.exp(-dt / tau);
+
+    let moving = false;
+    const elements = itemRefs.current;
+    for (let i = 0; i < elements.length; i++) {
+      const el = elements[i];
+      if (!el) continue;
+      const target = targetsRef.current[i] || 0;
+      const cur = currentRef.current[i] || 0;
+      const next = cur + (target - cur) * k;
+      const settled = Math.abs(target - next) < 0.0015;
+      const value = settled ? target : next;
+      currentRef.current[i] = value;
+      el.style.setProperty('--effect', value.toFixed(4));
+      if (!settled) moving = true;
+    }
+
+    rafRef.current = moving ? requestAnimationFrame(runFrame) : null;
+  }, []);
+
+  const startLoop = useCallback(() => {
+    if (rafRef.current != null) {
+      cancelAnimationFrame(rafRef.current);
+    }
+    lastRef.current = performance.now();
+    rafRef.current = requestAnimationFrame(runFrame);
+  }, [runFrame]);
+
+  const handlePointerMove = useCallback(
+    (e) => {
+      const nav = navRef.current;
+      if (!nav) return;
+      const rect = nav.getBoundingClientRect();
+      const pointerY = e.clientY - rect.top;
+      const elements = itemRefs.current;
+      for (let i = 0; i < elements.length; i++) {
+        const el = elements[i];
+        if (!el) continue;
+        const center = el.offsetTop + el.offsetHeight / 2;
+        const distance = Math.abs(pointerY - center);
+        targetsRef.current[i] = smoothFalloff(Math.max(0, 1 - distance / PROXIMITY_RADIUS));
+      }
+      startLoop();
+    },
+    [startLoop]
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    targetsRef.current = targetsRef.current.map(() => 0);
+    startLoop();
+  }, [startLoop]);
+
+  useEffect(
+    () => () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    },
+    []
+  );
+
   return (
     <aside
       className={`vintage-sidebar relative ${isCollapsed ? 'is-collapsed' : ''}`}
@@ -135,7 +208,13 @@ export default function SidebarClient() {
         )}
 
         {/* Navigation list */}
-        <nav className="space-y-1 relative" aria-label="Table of Contents">
+        <nav
+          ref={navRef}
+          className="space-y-1 relative"
+          aria-label="Table of Contents"
+          onPointerMove={!isCollapsed ? handlePointerMove : undefined}
+          onPointerLeave={!isCollapsed ? handlePointerLeave : undefined}
+        >
           {/* Vertical ruled guideline (only in expanded mode) */}
           {!isCollapsed && (
             <div
@@ -167,32 +246,62 @@ export default function SidebarClient() {
               );
             }
 
-            /* Expanded Full Item */
+            /* Expanded Vintage Box Item with Smooth Proximity Hover Wave */
             return (
               <a
                 key={id}
+                ref={(el) => {
+                  itemRefs.current[idx] = el;
+                }}
                 href={`#${id}`}
                 onClick={playSwitchSound}
-                className={`group flex items-center gap-2.5 px-2 py-1.5 text-xs border-l-2 transition-all duration-150 relative rounded-sm ${
+                className={`group flex items-center gap-2.5 px-2 py-1.5 text-xs border-l-2 relative rounded-sm ${
                   isActive
                     ? 'text-[var(--ink)] font-semibold bg-[rgba(40,111,112,0.12)] border-[var(--vintage-teal)] shadow-sm'
-                    : 'text-[var(--ink-light)] border-transparent hover:text-[var(--ink)] hover:bg-[rgba(37,45,53,0.04)]'
+                    : 'text-[var(--ink-light)] border-transparent hover:bg-[rgba(37,45,53,0.04)]'
                 }`}
+                style={{
+                  '--effect': 0,
+                  backgroundColor: isActive
+                    ? undefined
+                    : 'rgba(40, 111, 112, calc(var(--effect, 0) * 0.08))',
+                }}
                 aria-current={isActive ? 'location' : undefined}
               >
                 <span
-                  className={`w-7 h-7 flex-shrink-0 flex items-center justify-center font-mono text-[0.55rem] tracking-[-0.04em] leading-none rounded-full border transition-colors ${
+                  className={`w-7 h-7 flex-shrink-0 flex items-center justify-center font-mono text-[0.55rem] tracking-[-0.04em] leading-none rounded-full border ${
                     isActive
                       ? 'bg-[var(--vintage-teal)] text-white border-[var(--vintage-teal)]'
-                      : 'bg-[var(--bg-card)] text-[var(--ink-faint)] border-[var(--ink-rule)] group-hover:border-[var(--ink)] group-hover:text-[var(--ink)]'
+                      : 'bg-[var(--bg-card)] text-[var(--ink-faint)] border-[var(--ink-rule)]'
                   }`}
+                  style={{
+                    transform: 'scale(calc(1 + var(--effect, 0) * 0.1))',
+                    borderColor: isActive
+                      ? undefined
+                      : 'color-mix(in srgb, var(--vintage-teal) calc(var(--effect, 0) * 100%), var(--ink-rule))',
+                    color: isActive
+                      ? undefined
+                      : 'color-mix(in srgb, var(--vintage-teal) calc(var(--effect, 0) * 100%), var(--ink-faint))',
+                  }}
                 >
                   {num}
                 </span>
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="font-poster text-[0.74rem] uppercase tracking-[0.08em] truncate">
+                <div
+                  className="flex-1 min-w-0"
+                  style={{
+                    transform: 'translateX(calc(var(--effect, 0) * 10px))',
+                  }}
+                >
+                  <div className="flex items-center justify-between pr-2">
+                    <span
+                      className="font-poster text-[0.74rem] uppercase tracking-[0.08em] truncate"
+                      style={{
+                        color: isActive
+                          ? undefined
+                          : 'color-mix(in srgb, var(--vintage-teal) calc(var(--effect, 0) * 100%), var(--ink-light))',
+                      }}
+                    >
                       {label}
                     </span>
                     {isActive && (

@@ -223,6 +223,8 @@ export default function Ribbons({
     const sampleSpacing = new Float32Array(SAMPLES);
     let vertices = new Float32Array(0);
 
+    const isCoarsePointer = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
+
     const state = {
       alive: true,
       raf: 0,
@@ -235,6 +237,9 @@ export default function Ribbons({
       mouseX: 0,
       mouseY: 0,
       placed: false,
+      usingTouch: isCoarsePointer,
+      touchFade: isCoarsePointer ? 0 : 1,
+      touchFadeTarget: isCoarsePointer ? 0 : 1,
       accumulator: 0
     };
 
@@ -266,8 +271,31 @@ export default function Ribbons({
       state.ribbons.length = count;
     };
 
+    const snapRibbons = (x, y) => {
+      syncRibbons();
+      const s = settingsRef.current;
+      const spread = state.usingTouch ? s.spread * 0.7 : s.spread;
+      const count = state.ribbons.length;
+      const center = (count - 1) / 2;
+      for (let i = 0; i < count; i++) {
+        const ribbon = state.ribbons[i];
+        const rx = x + (i - center + ribbon.nudge * 0.2) * spread;
+        const ry = y + ribbon.lift * spread;
+        ribbon.x = rx;
+        ribbon.y = ry;
+        ribbon.vx = 0;
+        ribbon.vy = 0;
+        const { points } = ribbon;
+        for (let j = 0; j < POINTS; j++) {
+          points[j * 2] = rx;
+          points[j * 2 + 1] = ry;
+        }
+      }
+    };
+
     const simulate = dt => {
       const s = settingsRef.current;
+      const spread = state.usingTouch ? s.spread * 0.7 : s.spread;
       const spring = 0.03 * 4 ** (2 * s.stiffness - 1);
       const zeta = clamp(0.3 ** (2 * s.bounce), 0.05, 1);
       const follow = 1 - 0.183 ** ((1 / s.length) * dt * 60);
@@ -277,8 +305,8 @@ export default function Ribbons({
         const ribbon = state.ribbons[i];
         const omega = 60 * Math.sqrt(spring * ribbon.pull);
         const damping = 2 * zeta * 60 * Math.sqrt(spring) * ribbon.drag;
-        const tx = state.mouseX + (i - center + ribbon.nudge * 0.2) * s.spread;
-        const ty = state.mouseY + ribbon.lift * s.spread;
+        const tx = state.mouseX + (i - center + ribbon.nudge * 0.2) * spread;
+        const ty = state.mouseY + ribbon.lift * spread;
         ribbon.vx += (omega * omega * (tx - ribbon.x) - damping * ribbon.vx) * dt;
         ribbon.vy += (omega * omega * (ty - ribbon.y) - damping * ribbon.vy) * dt;
         ribbon.x += ribbon.vx * dt;
@@ -296,6 +324,7 @@ export default function Ribbons({
 
     const build = (ribbon, out, offset) => {
       const s = settingsRef.current;
+      const thickness = state.usingTouch ? Math.max(4, s.thickness * 0.65) : s.thickness;
       const { points } = ribbon;
       let total = 0;
       for (let j = 0; j < POINTS; j++) {
@@ -310,7 +339,7 @@ export default function Ribbons({
         spacing[j] = Math.hypot(pointX[next] - pointX[prev], pointY[next] - pointY[prev]);
       }
       if (s.wave > 0) {
-        const amplitude = s.wave * Math.min(s.thickness * 0.8, total * 0.07);
+        const amplitude = s.wave * Math.min(thickness * 0.8, total * 0.07);
         let nx = 0;
         let ny = 0;
         for (let j = 0; j < POINTS; j++) {
@@ -360,7 +389,7 @@ export default function Ribbons({
       sampleY[k] = pointY[POINTS - 1];
       sampleSpacing[k] = spacing[POINTS - 1];
 
-      const half = s.thickness * 0.5 * ribbon.width * smoothstep(0, s.thickness * 1.5, total);
+      const half = thickness * 0.5 * ribbon.width * smoothstep(0, thickness * 1.5, total);
       let normalX = 0;
       let normalY = 1;
       let cursor = offset;
@@ -398,6 +427,8 @@ export default function Ribbons({
       gl.clearColor(r * a, g * a, b * a, a);
       gl.clear(gl.COLOR_BUFFER_BIT);
       syncRibbons();
+      const effectiveOpacity = state.usingTouch ? s.opacity * 0.62 * state.touchFade : s.opacity;
+      if (effectiveOpacity <= 0.002) return;
       const count = state.ribbons.length;
       const needed = count * SAMPLES * 2 * STRIDE;
       if (vertices.length < needed) vertices = new Float32Array(needed);
@@ -410,8 +441,8 @@ export default function Ribbons({
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferData(gl.ARRAY_BUFFER, vertices.subarray(0, needed), gl.DYNAMIC_DRAW);
       gl.uniform2f(uniforms.u_resolution, state.width, state.height);
-      gl.uniform1f(uniforms.u_opacity, s.opacity);
-      gl.uniform1f(uniforms.u_fade, s.fade ? 1 : 0);
+      gl.uniform1f(uniforms.u_opacity, effectiveOpacity);
+      gl.uniform1f(uniforms.u_fade, state.usingTouch || s.fade ? 1 : 0);
       gl.uniform1f(uniforms.u_softness, s.softness);
       for (let i = 0; i < count; i++) {
         const [first, size] = ranges[i];
@@ -439,6 +470,13 @@ export default function Ribbons({
       const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 1 / 60;
       state.last = now;
       state.time += dt;
+      if (state.usingTouch && state.touchFade !== state.touchFadeTarget) {
+        const fadeRate = state.touchFadeTarget > state.touchFade ? 14 : 5.5;
+        state.touchFade += (state.touchFadeTarget - state.touchFade) * (1 - Math.exp(-dt * fadeRate));
+        if (Math.abs(state.touchFade - state.touchFadeTarget) < 0.002) {
+          state.touchFade = state.touchFadeTarget;
+        }
+      }
       syncRibbons();
       state.accumulator += dt;
       while (state.accumulator >= STEP) {
@@ -455,14 +493,58 @@ export default function Ribbons({
     };
 
     const onMove = event => {
+      if (event.pointerType === 'touch') return;
       const rect = container.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      const wasPlaced = state.placed && !state.usingTouch;
+      state.usingTouch = false;
+      state.touchFade = 1;
+      state.touchFadeTarget = 1;
+      state.mouseX = x;
+      state.mouseY = y;
+      state.placed = true;
+      if (!wasPlaced) snapRibbons(x, y);
+      wake();
+    };
+
+    const onTouchStart = event => {
+      const touch = event.touches?.[0];
+      if (!touch) return;
+      const rect = container.getBoundingClientRect();
+      const x = touch.clientX - rect.left;
+      const y = touch.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      state.usingTouch = true;
+      state.touchFadeTarget = 1;
+      state.mouseX = x;
+      state.mouseY = y;
+      state.placed = true;
+      snapRibbons(x, y);
+      wake();
+    };
+
+    const onTouchMove = event => {
+      const touch = event.touches?.[0];
+      if (!touch) return;
+      const rect = container.getBoundingClientRect();
+      const x = touch.clientX - rect.left;
+      const y = touch.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      state.usingTouch = true;
+      state.touchFadeTarget = 1;
       state.mouseX = x;
       state.mouseY = y;
       state.placed = true;
       wake();
+    };
+
+    const onTouchEnd = event => {
+      if (!event.touches || event.touches.length === 0) {
+        state.touchFadeTarget = 0;
+        wake();
+      }
     };
 
     const resizeObserver = new ResizeObserver(() => {
@@ -486,6 +568,10 @@ export default function Ribbons({
     canvas.addEventListener('webglcontextlost', onLost);
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onMove, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     engineRef.current = {
       redraw: () => {
@@ -506,6 +592,10 @@ export default function Ribbons({
       canvas.removeEventListener('webglcontextlost', onLost);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onMove);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
       engineRef.current = null;
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);

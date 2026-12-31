@@ -17,13 +17,63 @@ import { playKeySound, playStampSound, playSwitchSound } from '@/lib/sound';
  */
 export default function VintagePreloader() {
   const [phase, setPhase] = useState('active'); // 'active' | 'stamped' | 'lifting' | 'done'
-  const [progress, setProgress] = useState(0);
   const [statusText, setStatusText] = useState('1. DRAFTING BLUEPRINTS');
   const soundPlayedRef = useRef(false);
+  const timersRef = useRef([]);
+  const rafRef = useRef(null);
+  const ringRef = useRef(null);
+  const percentRef = useRef(null);
 
-  // Complete and enter the portfolio
+  const setVisualProgress = useCallback((pct) => {
+    const clamped = Math.max(0, Math.min(100, pct));
+    if (ringRef.current) {
+      ringRef.current.style.strokeDashoffset = String(490 - (490 * clamped) / 100);
+    }
+    if (percentRef.current) {
+      percentRef.current.textContent = String(Math.round(clamped));
+    }
+  }, []);
+
+  const clearScheduled = useCallback(() => {
+    timersRef.current.forEach((id) => clearTimeout(id));
+    timersRef.current = [];
+    if (rafRef.current != null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  const schedule = useCallback((fn, ms) => {
+    const id = setTimeout(fn, ms);
+    timersRef.current.push(id);
+    return id;
+  }, []);
+
+  const beginLift = useCallback(() => {
+    // Wait two animation frames so the stamped state is cleanly painted before starting the GPU lift
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setPhase('lifting');
+        schedule(() => {
+          setPhase('done');
+          try {
+            sessionStorage.setItem('folio-preloader-seen', 'true');
+            document.documentElement.classList.add('preloader-skipped');
+            delete document.documentElement.dataset.preloader;
+            window.dispatchEvent(new CustomEvent('folio-preloader-done'));
+          } catch (e) { }
+        }, 880);
+      });
+    });
+  }, [schedule]);
+
+  // Complete and enter the portfolio smoothly
   const completeIntro = useCallback(() => {
     if (phase === 'lifting' || phase === 'done') return;
+
+    clearScheduled();
+    setVisualProgress(100);
+    setStatusText('4. PORTFOLIO READY');
 
     if (!soundPlayedRef.current) {
       playStampSound();
@@ -33,17 +83,10 @@ export default function VintagePreloader() {
     }
 
     setPhase('stamped');
-    setTimeout(() => {
-      setPhase('lifting');
-      setTimeout(() => {
-        setPhase('done');
-        try {
-          sessionStorage.setItem('folio-preloader-seen', 'true');
-          document.documentElement.classList.add('preloader-skipped');
-        } catch (e) {}
-      }, 380);
-    }, 140);
-  }, [phase]);
+    schedule(() => {
+      beginLift();
+    }, 200);
+  }, [phase, clearScheduled, setVisualProgress, schedule, beginLift]);
 
   // Synchronous initial check & event listener setup
   useEffect(() => {
@@ -55,30 +98,41 @@ export default function VintagePreloader() {
       if (alreadySeen && !forceReplay) {
         setPhase('done');
         document.documentElement.classList.add('preloader-skipped');
+        delete document.documentElement.dataset.preloader;
+        window.dispatchEvent(new CustomEvent('folio-preloader-done'));
         return;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // Respect user reduced-motion setting
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setPhase('done');
       document.documentElement.classList.add('preloader-skipped');
+      delete document.documentElement.dataset.preloader;
+      window.dispatchEvent(new CustomEvent('folio-preloader-done'));
       return;
     }
 
+    document.documentElement.dataset.preloader = 'active';
+
     // Custom replay event listener (e.g. from sidebar footer button)
     const handleReplay = () => {
+      clearScheduled();
       soundPlayedRef.current = false;
-      setProgress(0);
-      setPhase('active');
+      setVisualProgress(0);
+      setStatusText('1. DRAFTING BLUEPRINTS');
+      document.documentElement.dataset.preloader = 'active';
       document.documentElement.classList.remove('preloader-skipped');
+      setPhase('active');
     };
     window.addEventListener('replay-folio-intro', handleReplay);
 
     return () => {
       window.removeEventListener('replay-folio-intro', handleReplay);
+      clearScheduled();
+      delete document.documentElement.dataset.preloader;
     };
-  }, []);
+  }, [clearScheduled, setVisualProgress]);
 
   // Keyboard shortcut listener (Space, Enter, Escape to enter immediately)
   useEffect(() => {
@@ -95,52 +149,72 @@ export default function VintagePreloader() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [phase, completeIntro]);
 
-  // Fast counter progression (~1.1 seconds total)
+  // Zero-rerender 60/120fps DOM-driven progress curve
   useEffect(() => {
     if (phase !== 'active') return;
 
-    let current = 0;
-    const interval = setInterval(() => {
-      current = Math.min(100, current + 4);
-      setProgress(current);
+    const durationMs = 950;
+    let startTime = 0;
+    let stage = 0;
+    const milestonesPlayed = { m1: false, m2: false, m3: false };
 
-      if (current === 28 || current === 56 || current === 84) {
+    const tick = (now) => {
+      if (!startTime) startTime = now;
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const current = eased * 100;
+
+      setVisualProgress(current);
+
+      if (current >= 28 && !milestonesPlayed.m1) {
+        milestonesPlayed.m1 = true;
+        playKeySound();
+      } else if (current >= 56 && !milestonesPlayed.m2) {
+        milestonesPlayed.m2 = true;
+        playKeySound();
+      } else if (current >= 84 && !milestonesPlayed.m3) {
+        milestonesPlayed.m3 = true;
         playKeySound();
       }
 
-      if (current < 28) {
-        setStatusText('1. DRAFTING BLUEPRINTS');
-      } else if (current < 56) {
-        setStatusText('2. PREPARING PROJECTS');
-      } else if (current < 84) {
-        setStatusText('3. TUNING SYSTEMS');
-      } else {
-        setStatusText('4. PORTFOLIO READY');
+      const nextStage = current < 28 ? 0 : current < 56 ? 1 : current < 84 ? 2 : 3;
+      if (nextStage !== stage) {
+        stage = nextStage;
+        const labels = [
+          '1. DRAFTING BLUEPRINTS',
+          '2. PREPARING PROJECTS',
+          '3. TUNING SYSTEMS',
+          '4. PORTFOLIO READY',
+        ];
+        setStatusText(labels[stage]);
       }
 
-      if (current >= 100) {
-        clearInterval(interval);
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        rafRef.current = null;
+        setVisualProgress(100);
         setPhase('stamped');
         if (!soundPlayedRef.current) {
           playStampSound();
           soundPlayedRef.current = true;
         }
-
-        setTimeout(() => {
-          setPhase('lifting');
-          setTimeout(() => {
-            setPhase('done');
-            try {
-              sessionStorage.setItem('folio-preloader-seen', 'true');
-              document.documentElement.classList.add('preloader-skipped');
-            } catch (e) {}
-          }, 380);
-        }, 220);
+        schedule(() => {
+          beginLift();
+        }, 360);
       }
-    }, 22);
+    };
 
-    return () => clearInterval(interval);
-  }, [phase]);
+    rafRef.current = requestAnimationFrame(tick);
+
+    return () => {
+      if (rafRef.current != null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [phase, setVisualProgress, schedule, beginLift]);
 
   if (phase === 'done') return null;
 
@@ -154,23 +228,31 @@ export default function VintagePreloader() {
       aria-label="1895 Belle Époque Exposition Poster Ceremony"
       aria-modal="true"
       onClick={completeIntro}
-      className={`fixed inset-0 z-[99999] overflow-y-auto overflow-x-hidden flex items-center justify-center p-3 sm:p-6 transition-all duration-300 ease-[cubic-bezier(0.7,0,0.3,1)] ${
-        isLifting
-          ? 'opacity-0 scale-[1.03] pointer-events-none'
-          : 'opacity-100 scale-100 cursor-pointer pointer-events-auto'
-      }`}
+      className={`fixed inset-0 z-[99999] overflow-hidden flex items-center justify-center p-3 sm:p-6 ${isLifting ? 'pointer-events-none' : 'cursor-pointer pointer-events-auto'
+        }`}
       style={{
         backgroundColor: '#EADBC4',
         backgroundImage:
           'radial-gradient(circle at 50% 30%, rgba(245, 194, 93, 0.12) 0%, transparent 70%), radial-gradient(#252D35 0.5px, transparent 0.5px)',
         backgroundSize: '100% 100%, 18px 18px',
+        opacity: isLifting ? 0 : 1,
+        transform: isLifting ? 'translate3d(0, -18px, 0)' : 'translate3d(0, 0, 0)',
+        transition: 'opacity 820ms cubic-bezier(0.16, 1, 0.3, 1), transform 820ms cubic-bezier(0.16, 1, 0.3, 1)',
+        willChange: 'opacity, transform',
+        contain: 'layout style paint',
       }}
     >
       {/* ========================================================
           THE 1895 BELLE ÉPOQUE EXHIBITION POSTER FRAME
           ======================================================== */}
       <div
-        className="relative w-full max-w-[620px] bg-[#F4ECDC] dark:bg-[#1E252D] text-[#252D35] dark:text-[#F3EBDD] border-[3px] border-[#252D35] dark:border-[#DFB25E]/60 shadow-[8px_12px_0_rgba(37,45,53,0.35)] p-4 sm:p-7 flex flex-col items-center my-auto"
+        className="relative w-full max-w-[620px] max-h-[95vh] overflow-y-auto bg-[#F4ECDC] dark:bg-[#1E252D] text-[#252D35] dark:text-[#F3EBDD] border-[3px] border-[#252D35] dark:border-[#DFB25E]/60 shadow-[8px_12px_0_rgba(37,45,53,0.35)] p-4 sm:p-7 flex flex-col items-center my-auto"
+        style={{
+          opacity: isLifting ? 0 : 1,
+          transform: isLifting ? 'translate3d(0, -28px, 0) scale(0.97)' : 'translate3d(0, 0, 0) scale(1)',
+          transition: 'transform 640ms cubic-bezier(0.16, 1, 0.3, 1), opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)',
+          willChange: 'transform, opacity',
+        }}
         onClick={(e) => {
           // Allow clicking anywhere inside the card to also proceed
         }}
@@ -190,7 +272,7 @@ export default function VintagePreloader() {
         <div className="w-full flex flex-col items-center text-center mb-1">
           {/* Outlined arched banner */}
           <div className="px-4 py-0.5 border-t-2 border-b-2 border-[#252D35] dark:border-[#DFB25E] font-poster text-[11px] sm:text-xs tracking-[0.28em] uppercase font-bold text-[#1C2E42] dark:text-[#DFB25E] mb-2">
-            SYSTEMS WORKSHOP · YEAR 2026
+            ENGINEERING & TECHNOLOGY.
           </div>
 
           {/* SVG Classical Exhibition Palace / Pavilion Facade */}
@@ -265,7 +347,7 @@ export default function VintagePreloader() {
               style={{ filter: 'drop-shadow(1px 2px 0 rgba(223, 178, 94, 0.4))' }}
             >
               <textPath href="#archTitlePath" startOffset="50%" textAnchor="middle">
-                PORTFOLIO 2026
+                PORTFOLIO
               </textPath>
             </text>
           </svg>
@@ -338,6 +420,7 @@ export default function VintagePreloader() {
             {/* Active Drawing Ink Arc Gauge */}
             <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 200 200">
               <circle
+                ref={ringRef}
                 cx="100"
                 cy="100"
                 r="78"
@@ -345,9 +428,8 @@ export default function VintagePreloader() {
                 stroke="#1C2E42"
                 strokeWidth="4"
                 strokeDasharray={490}
-                strokeDashoffset={490 - (490 * progress) / 100}
+                strokeDashoffset={490}
                 strokeLinecap="round"
-                className="transition-[stroke-dashoffset] duration-100 ease-linear"
               />
             </svg>
 
@@ -357,8 +439,8 @@ export default function VintagePreloader() {
                 <span className="font-spec text-[9px] tracking-[0.22em] text-[#1C2E42]/70 dark:text-[#DFB25E] uppercase font-bold">
                   LOADING
                 </span>
-                <div className="font-poster text-3xl sm:text-4xl font-extrabold text-[#1C2E42] dark:text-[#F3EBDD] tracking-tight leading-none my-0.5">
-                  {progress}
+                <div className="font-poster text-3xl sm:text-4xl font-extrabold text-[#1C2E42] dark:text-[#F3EBDD] tracking-tight leading-none my-0.5 tabular-nums">
+                  <span ref={percentRef}>0</span>
                   <span className="text-xl sm:text-2xl text-[#B95B37] ml-0.5">%</span>
                 </div>
                 <div className="w-8 h-0.5 bg-[#B95B37] my-1" />
@@ -383,7 +465,7 @@ export default function VintagePreloader() {
                   KM
                 </span>
                 <span className="font-spec text-[8px] tracking-[0.16em] text-[#F3EBDD]/90">
-                  EST. 2026
+                  WORKING
                 </span>
               </div>
             )}
@@ -415,9 +497,8 @@ export default function VintagePreloader() {
             </svg>
             {/* Projected Diagonal Light Beam */}
             <div
-              className={`w-28 h-20 origin-top-left -rotate-12 pointer-events-none transition-opacity duration-500 ${
-                isStamped ? 'opacity-85' : 'opacity-40 animate-[lanternBeamPulse_2.5s_ease-in-out_infinite]'
-              }`}
+              className={`w-28 h-20 origin-top-left -rotate-12 pointer-events-none transition-opacity duration-500 ${isStamped ? 'opacity-85' : 'opacity-40 animate-[lanternBeamPulse_2.5s_ease-in-out_infinite]'
+                }`}
               style={{
                 background:
                   'radial-gradient(ellipse at 0% 0%, rgba(245, 194, 93, 0.45) 0%, rgba(245, 194, 93, 0.12) 50%, transparent 80%)',
@@ -437,9 +518,8 @@ export default function VintagePreloader() {
             </svg>
             {/* Projected Diagonal Light Beam */}
             <div
-              className={`w-28 h-20 origin-top-right rotate-12 pointer-events-none transition-opacity duration-500 ${
-                isStamped ? 'opacity-85' : 'opacity-40 animate-[lanternBeamPulse_2.5s_ease-in-out_infinite]'
-              }`}
+              className={`w-28 h-20 origin-top-right rotate-12 pointer-events-none transition-opacity duration-500 ${isStamped ? 'opacity-85' : 'opacity-40 animate-[lanternBeamPulse_2.5s_ease-in-out_infinite]'
+                }`}
               style={{
                 background:
                   'radial-gradient(ellipse at 100% 0%, rgba(245, 194, 93, 0.45) 0%, rgba(245, 194, 93, 0.12) 50%, transparent 80%)',
@@ -466,15 +546,15 @@ export default function VintagePreloader() {
             <div className="absolute bottom-1 right-1.5 text-[9px] text-[#DFB25E]/80">⌟</div>
 
             <div className="font-poster text-[11px] sm:text-xs tracking-[0.24em] uppercase text-[#DFB25E] font-bold">
-              ENGINEERING EXHIBITION
+              SELECTED WORKS
             </div>
 
             <div className="font-poster text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-[#F4ECDC] leading-snug my-0.5">
-              SYSTEMS &amp; SOFTWARE CRAFT
+              ENGINEERING · AI · INNOVATION
             </div>
 
             <div className="font-spec text-[10px] sm:text-[11px] tracking-[0.18em] text-[#DFB25E] uppercase">
-              KARTHIK M. — PORTFOLIO EDITION · EST. 2026
+              KARTHIK M. — PORTFOLIO EDITION · DEVELOPER · RESEARCHER
             </div>
 
             {/* Skip / Enter Action */}
@@ -498,8 +578,8 @@ export default function VintagePreloader() {
           {/* Lithographer imprint footer */}
           <div className="w-full flex justify-between items-center text-[8px] sm:text-[9px] font-spec tracking-widest text-[#252D35]/60 dark:text-[#DFB25E]/50 uppercase mt-2 px-1">
             <span>KARTHIK M. STUDIO</span>
-            <span>EDITION NO. 127</span>
-            <span>MYSURU · IN</span>
+            <span>INDEPENDENTLY BUILT</span>
+            <span>WORLD · ABOVE</span>
           </div>
         </div>
       </div>

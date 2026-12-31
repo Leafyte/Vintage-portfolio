@@ -43,7 +43,7 @@ export default function RootLayout({ children }) {
         {/* Anti-FOUC synchronous preloader check: prevents flash on returning visits */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var s=sessionStorage.getItem('folio-preloader-seen');var r=window.location.search.indexOf('intro=1')!==-1||window.location.search.indexOf('replay=1')!==-1;if(s&&!r){document.documentElement.classList.add('preloader-skipped');}}catch(e){}`,
+            __html: `try{var s=sessionStorage.getItem('folio-preloader-seen');var r=window.location.search.indexOf('intro=1')!==-1||window.location.search.indexOf('replay=1')!==-1;if(s&&!r){document.documentElement.classList.add('preloader-skipped');}else{document.documentElement.dataset.preloader='active';}}catch(e){}`,
           }}
         />
       </head>

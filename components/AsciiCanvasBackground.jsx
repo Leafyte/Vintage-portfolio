@@ -11,6 +11,7 @@ export default function AsciiCanvasBackground() {
   const ripplesRef = useRef([]);
   const imageRef = useRef(null);
   const animationFrameRef = useRef(null);
+  const redrawOnceRef = useRef(null);
   const particlesRef = useRef([]);
 
   // Initialize subtle floating dust particles
@@ -44,6 +45,7 @@ export default function AsciiCanvasBackground() {
         } catch {
           imageRef.current = { width: sampleW, height: sampleH };
         }
+        redrawOnceRef.current?.();
       }
     };
   }, []);
@@ -83,8 +85,17 @@ export default function AsciiCanvasBackground() {
     if (!ctx) return;
 
     let time = 0;
+    let paintedInitial = false;
 
     const render = () => {
+      // While the preloader is covering the viewport, draw one initial backdrop frame
+      // and stay idle so the preloader and curtain lift get 100% of the main thread & GPU.
+      if (paintedInitial && document.documentElement.dataset.preloader === 'active') {
+        animationFrameRef.current = null;
+        return;
+      }
+
+      paintedInitial = true;
       time += 0.015;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -196,8 +207,24 @@ export default function AsciiCanvasBackground() {
       animationFrameRef.current = requestAnimationFrame(render);
     };
 
+    const resume = () => {
+      if (!animationFrameRef.current) {
+        animationFrameRef.current = requestAnimationFrame(render);
+      }
+    };
+
+    redrawOnceRef.current = () => {
+      if (!animationFrameRef.current) {
+        paintedInitial = false;
+        render();
+      }
+    };
+
+    window.addEventListener('folio-preloader-done', resume);
     render();
     return () => {
+      redrawOnceRef.current = null;
+      window.removeEventListener('folio-preloader-done', resume);
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }

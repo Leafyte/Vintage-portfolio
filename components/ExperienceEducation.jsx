@@ -93,7 +93,7 @@ export default function ExperienceEducation() {
                 {['Python', 'Ollama', 'TinyLlama', 'SQLite', 'Raspberry Pi 4B', 'Linux'].map((t, i) => (
                   <span
                     key={i}
-                    className="font-mono text-[0.68rem] px-2 py-0.5 border border-[var(--ink-rule)] bg-[var(--bg-surface)] text-[var(--ink)]"
+                    className="font-sans text-[0.74rem] px-2.5 py-0.5 border border-[var(--ink-rule)] bg-[var(--bg-surface)] text-[var(--ink)]"
                   >
                     {t}
                   </span>
@@ -165,7 +165,7 @@ export default function ExperienceEducation() {
                 <span className="font-poster text-[0.68rem] uppercase tracking-wider text-[var(--ink-faint)] block mb-1.5">
                   CORE CURRICULUM DISCIPLINE:
                 </span>
-                <p className="text-xs leading-relaxed text-[var(--ink-light)] font-mono">
+                <p className="text-xs leading-relaxed text-[var(--ink-light)] font-sans">
                   Data Structures &amp; Algorithms (DSA) &bull; Database Management Systems (DBMS) &bull; Operating Systems &bull; Computer Networks &bull; Software Engineering &bull; Artificial Intelligence &amp; Machine Learning &bull; Applied Cryptography
                 </p>
               </div>

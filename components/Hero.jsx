@@ -9,14 +9,14 @@ export default function Hero() {
     <section id="hero" className="content-section pt-2 md:pt-6">
       {/* Editorial Folio Masthead on Ragged Paper Strip */}
       <div className="ragged-paper-strip border-b-2 border-double border-[var(--ink)] px-3 py-2.5 mb-8">
-        <div className="flex flex-wrap items-center justify-between text-xs font-poster tracking-[0.2em] uppercase text-[var(--ink-light)] gap-2">
+        <div className="flex flex-wrap items-center justify-between text-xs font-poster tracking-[0.2em] uppercase text-[var(--ink)] font-bold gap-2">
           <div className="flex items-center gap-3">
             <span className="bg-[var(--vintage-teal)] text-white px-2 py-0.5 rounded-sm font-bold">
               STATUS:
             </span>
             <span>ENGINEERING PORTFOLIO · KARTHIK M.</span>
           </div>
-          <div className="flex items-center gap-4 text-[var(--ink-faint)] font-mono text-[0.72rem]">
+          <div className="flex items-center gap-4 text-[var(--ink)] font-mono font-bold text-[0.76rem]">
             <span>FAKE IT UNTIL YOU MAKE IT</span>
           </div>
         </div>

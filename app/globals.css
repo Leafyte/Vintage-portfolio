@@ -17,10 +17,10 @@
   --bg-card: #FAF6EE;            /* Off-white rag paper */
   --bg-card-alt: #F0E6D2;        /* Aged paper wash */
 
-  --ink: #252D35;                /* Deep ink */
-  --ink-light: #4A5560;          /* Diluted ink / body */
-  --ink-faint: #7A8692;          /* Faded pencil */
-  --ink-rule: rgba(37, 45, 53, 0.22); /* Ruled pencil line */
+  --ink: #171E26;                /* Deep crisp ink */
+  --ink-light: #2A3540;          /* Strong readable body ink */
+  --ink-faint: #465360;          /* Clear secondary ink */
+  --ink-rule: rgba(23, 30, 38, 0.24); /* Ruled pencil line */
 
   /* Curated Accent Palette */
   --vintage-teal: #286F70;
@@ -45,11 +45,11 @@
   --shadow-paper: 0 4px 20px rgba(37, 45, 53, 0.08), 0 1px 3px rgba(37, 45, 53, 0.06);
 
   /* Typography Stacks */
-  --font-serif: var(--font-felipa), 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
-  --font-cormorant: var(--font-felipa), 'Cormorant Garamond', Georgia, serif;
+  --font-serif: var(--font-metal-mania), 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --font-cormorant: var(--font-metal-mania), 'Cormorant Garamond', Georgia, serif;
   --font-poster: 'Oswald', -apple-system, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-handwriting: var(--font-felipa), 'Caveat', cursive;
+  --font-sans: var(--font-trade-winds), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-handwriting: var(--font-metal-mania), 'Caveat', cursive;
   --font-mono: 'Space Mono', monospace;
 
   /* Paper Grain Data URI (subtle noise pattern) */
@@ -62,10 +62,10 @@
   --bg-card: #2B343D;            /* Deep indigo-charcoal card */
   --bg-card-alt: #20272F;
 
-  --ink: #F3EBDD;                /* Antique cream ink */
-  --ink-light: #D8CEBD;          /* Warm silver prose */
-  --ink-faint: #9A9283;          /* Muted archive text */
-  --ink-rule: rgba(243, 235, 221, 0.18);
+  --ink: #FAF5EB;                /* Bright antique cream ink */
+  --ink-light: #EAE2D3;          /* High-contrast warm silver prose */
+  --ink-faint: #C5BCA9;          /* Readable secondary text */
+  --ink-rule: rgba(243, 235, 221, 0.22);
 
   --vintage-teal: #49A4A6;
   --vintage-teal-light: #6BC0C1;
@@ -107,6 +107,7 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
+  font-weight: 500;
   color: var(--ink);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -223,6 +224,7 @@ body {
 
 .font-editorial-body {
   font-family: var(--font-cormorant);
+  letter-spacing: 0.02em;
 }
 
 .font-poster {
@@ -430,7 +432,8 @@ body {
 
 .editorial-section-tag {
   font-family: var(--font-poster);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--vintage-teal);
@@ -466,10 +469,10 @@ body {
 
 .editorial-section-sub {
   font-family: var(--font-cormorant);
-  font-size: 1.15rem;
-  font-style: italic;
-  color: var(--ink-light);
-  margin-top: 4px;
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  margin-top: 5px;
 }
 
 .editorial-header-link {

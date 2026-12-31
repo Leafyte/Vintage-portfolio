@@ -244,7 +244,7 @@ export default function Research() {
                   {['Edge Intelligence', 'Quantization', 'Contextual Retrieval', 'Local NLP', 'Autonomous Systems'].map((item, idx) => (
                     <span
                       key={idx}
-                      className="font-mono text-[0.65rem] px-1.5 py-0.5 bg-[var(--bg-card)] border border-[var(--ink-rule)] text-[var(--ink-light)]"
+                      className="font-sans text-[0.72rem] px-2 py-0.5 bg-[var(--bg-card)] border border-[var(--ink-rule)] text-[var(--ink-light)]"
                     >
                       {item}
                     </span>

@@ -48,8 +48,8 @@ export default function Footer() {
   return (
     <footer className="mt-16 ragged-paper-sheet px-6 py-8 border-t-2 border-double border-[var(--ink)] text-center space-y-4">
       {/* Colophon & Imprint */}
-      <div className="font-editorial-body text-base italic text-[var(--ink-light)]">
-        &ldquo;Set in Felipa, Oswald, Plus Jakarta Sans, and Space Mono on Warm Parchment.&rdquo;
+      <div className="font-editorial-body text-base text-[var(--ink-light)]">
+        &ldquo;Set in Metal Mania, Trade Winds, Oswald, and Space Mono on Warm Parchment.&rdquo;
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-poster tracking-[0.16em] uppercase text-[var(--ink)]">

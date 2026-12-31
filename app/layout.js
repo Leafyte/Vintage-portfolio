@@ -6,11 +6,19 @@ import AsciiCanvasBackground from '@/components/AsciiCanvasBackground';
 import VintagePreloader from '@/components/VintagePreloader';
 import Ribbons from '@/components/Ribbons';
 
-const felipa = localFont({
-  src: '../public/Felipa/Felipa-Regular.ttf',
+const metalMania = localFont({
+  src: '../public/Metal_Mania/MetalMania-Regular.ttf',
   weight: '400',
   style: 'normal',
-  variable: '--font-felipa',
+  variable: '--font-metal-mania',
+  display: 'swap',
+});
+
+const tradeWinds = localFont({
+  src: '../public/Trade_Winds/TradeWinds-Regular.ttf',
+  weight: '400',
+  style: 'normal',
+  variable: '--font-trade-winds',
   display: 'swap',
 });
 
@@ -36,7 +44,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="light" className={felipa.variable} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${metalMania.variable} ${tradeWinds.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

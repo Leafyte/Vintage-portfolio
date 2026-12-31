@@ -379,7 +379,7 @@ export default function Projects() {
                       {project.tags.map((tag, tIdx) => (
                         <span
                           key={tIdx}
-                          className="font-mono text-[0.7rem] px-2 py-0.5 border border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-light)]"
+                          className="font-sans text-[0.75rem] px-2.5 py-0.5 border border-[var(--ink-rule)] bg-[var(--bg-card)] text-[var(--ink-light)]"
                         >
                           {tag}
                         </span>
